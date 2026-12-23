@@ -4,8 +4,15 @@
  */
 export type FieldDef = { key: string; kind: "text" | "list" | "faq"; value: string };
 type Content = Record<string, unknown>;
+export const LABELS: Record<string, string> = {
+  name: "Nome", headline: "Título da página (H1)", summary: "Resumo", metaTitle: "Título para o Google", metaDescription: "Descrição para o Google", problem: "Problema", audience: "Público (um por linha)", value: "Valor", benefit: "Benefício",
+  scope: "Escopo (um por linha)", deliverables: "Entregáveis (um por linha)", duration: "Prazo", inputs: "Insumos (um por linha)", limitations: "Limitações (uma por linha)", methodology: "Etapas (uma por linha)", faq: "Perguntas frequentes (Pergunta :: Resposta)",
+  formats: "Formatos", requirements: "Requisitos (um por linha)", license: "Licença", deliveryTime: "Prazo de entrega", usage: "Como usar (um por linha)",
+};
+const ORDER = Object.keys(LABELS);
 
-export const toFields = (content: Content): FieldDef[] => Object.entries(content).map(([key, v]) => {
+export const toFields = (content: Content): FieldDef[] => // Postgres does not keep the order of JSON keys, so the form follows LABELS.
+  Object.entries(content).sort(([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(([key, v]) => {
   if (Array.isArray(v)) {
     return key === "faq" ? { key, kind: "faq", value: (v as { q: string; a: string }[]).map((f) => `${f.q} :: ${f.a}`).join("\n") } : { key, kind: "list", value: (v as string[]).join("\n") };
   }
@@ -29,8 +36,3 @@ export function fromFields(shape: Content, read: (key: string) => string): { con
   }
   return { content };
 }
-export const LABELS: Record<string, string> = {
-  name: "Nome", headline: "Título da página (H1)", summary: "Resumo", metaTitle: "Título para o Google", metaDescription: "Descrição para o Google", problem: "Problema", audience: "Público (um por linha)", value: "Valor", benefit: "Benefício",
-  scope: "Escopo (um por linha)", deliverables: "Entregáveis (um por linha)", duration: "Prazo", inputs: "Insumos (um por linha)", limitations: "Limitações (uma por linha)", methodology: "Etapas (uma por linha)", faq: "Perguntas frequentes (Pergunta :: Resposta)",
-  formats: "Formatos", requirements: "Requisitos (um por linha)", license: "Licença", deliveryTime: "Prazo de entrega", usage: "Como usar (um por linha)",
-};

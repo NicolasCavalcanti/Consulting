@@ -6,6 +6,7 @@ import { Dl, Field, H2, Hidden, Title } from "@/components/admin/ui";
 import { SaveForm } from "@/components/admin/save-form";
 import { contacts, db, interactions, opportunities, organizations, services, STAGES } from "@/db";
 import { adminPage, amount, dt, tr } from "@/lib/admin-page";
+import { optionLabel } from "@/lib/leads";
 import { channelOf } from "@/lib/ops";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -22,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <Title note={`Recebida em ${dt(o.createdAt)}. Canal: ${channelOf(o.attribution)}.`}>{org?.name ?? c.name ?? c.email}</Title>
       <div className="grid gap-8 xl:grid-cols-[1.2fr_1fr]">
         <div className="grid content-start gap-6">
-          <section className="panel"><h2 className="mb-4 text-xl font-bold">Contato e qualificação</h2><Dl rows={[["Nome", c.name], ["Cargo", c.jobTitle], ["E-mail", <a key="m" className="link" href={`mailto:${c.email}`}>{c.email}</a>], ["Score", o.score === null ? "Não calculado" : `${o.score} de 100`], ["Prioridade", tr(o.priority)], ["Informações completas", `${o.completeness}%`], ["Serviço pedido", name(o.requestedServiceKey)], ["Serviço recomendado", name(o.recommendedServiceKey)]]} /></section>
+          <section className="panel"><h2 className="mb-4 text-xl font-bold">Contato e qualificação</h2><Dl rows={[["Nome", c.name], ["Cargo", optionLabel("role", c.jobTitle ?? undefined, "pt") ?? c.jobTitle], ["E-mail", <a key="m" className="link" href={`mailto:${c.email}`}>{c.email}</a>], ["Score", o.score === null ? "Não calculado" : `${o.score} de 100`], ["Prioridade", tr(o.priority)], ["Informações completas", `${o.completeness}%`], ["Serviço pedido", name(o.requestedServiceKey)], ["Serviço recomendado", name(o.recommendedServiceKey)]]} /></section>
           {o.briefing && <section className="panel"><h2 className="mb-3 text-xl font-bold">Briefing executivo</h2><p className="whitespace-pre-line break-words">{o.briefing}</p></section>}
         </div>
         <section className="panel content-start self-start"><h2 className="mb-4 text-xl font-bold">Condução</h2>

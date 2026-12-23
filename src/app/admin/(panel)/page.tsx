@@ -33,14 +33,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
       <div className="mt-6 grid gap-8 md:grid-cols-2"><Rank title="Receita por produto" rows={f.byProduct} fmt={(n) => brl(n)} /><Rank title="Horas por atividade" rows={f.hoursBy} fmt={(n) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} /></div>
 
       <H2>Comercial</H2>
-      <Metrics items={[["Novos leads", s.leads], ["Briefings", s.briefings, `${s.qualified} de prioridade alta`], ["Pipeline aberto", brl(s.pipeline), `${s.open} oportunidades`], ["Pipeline ponderado", brl(s.weighted)], ["Ganhas no mês", s.won, brl(s.wonValue)], ["Ticket médio de consultoria", s.wonTicket === null ? null : brl(s.wonTicket)], ["Taxa de ganho", s.winRate === null ? null : `${s.winRate}%`], ["Próximas ações vencidas", s.overdue]]} />
+      <Metrics items={[["Novos leads", s.leads], ["Briefings", s.briefings, `${s.qualified} de prioridade alta`], ["Pipeline aberto", brl(s.pipeline), `${s.open} ${s.open === 1 ? "oportunidade" : "oportunidades"}`], ["Pipeline ponderado", brl(s.weighted)], ["Ganhas no mês", s.won, brl(s.wonValue)], ["Ticket médio de consultoria", s.wonTicket === null ? null : brl(s.wonTicket)], ["Taxa de ganho", s.winRate === null ? null : `${s.winRate}%`], ["Próximas ações vencidas", s.overdue]]} />
       <div className="mt-6 grid gap-8 md:grid-cols-2"><Rank title="Oportunidades por etapa" rows={s.byStage} /><Rank title="Leads por canal" rows={k.leadChannels} /></div>
 
       <H2>Operação</H2>
       <Metrics items={[["Entregas", o.delivered, `${o.downloads} downloads`], ["Relatórios com falha", o.jobsFailed, `${o.jobsPending} na fila`], ["Tempo médio até o PDF", o.seconds === null ? null : `${o.seconds} s`], ["Sucesso na geração", o.successRate === null ? null : `${o.successRate}%`], ["E-mails enviados", o.mailsSent, `${o.mailsFailed} com falha`], ["Pedidos de suporte", o.tickets], ["Exceções abertas", <Link key="e" className="link" href="/admin/exceptions">{o.exceptions.reduce((a, e) => a + e.n, 0)}</Link>]]} />
 
       <H2>Marketing</H2>
-      <Table head={["Etapa", "Total no mês", "Sobre a etapa anterior"]} rows={k.funnel.map(([n, v], i) => [n, v, i === 0 || i === 5 || !k.funnel[i - 1][1] ? "" : `${((v / k.funnel[i - 1][1]) * 100).toFixed(1).replace(".", ",")}%`])} />
+      <Table head={["Etapa", "Total no mês", "Sobre as visitas"]} rows={k.funnel.map(([n, v], i) => [n, v, i === 0 || !k.sessions ? "" : `${((v / k.sessions) * 100).toFixed(1).replace(".", ",")}%`])} />
       <div className="mt-6 grid gap-8 md:grid-cols-2"><Rank title="Visitas por canal" rows={k.channels} /><Rank title="Páginas mais vistas" rows={k.pages.map((p) => ({ name: p.path ?? "", value: p.n }))} /><Rank title="Diagnósticos por canal" rows={k.assessmentChannels} /><Rank title="Receita digital por canal" rows={k.revenueChannels} fmt={(n) => brl(n)} /></div>
     </>
   );

@@ -46,7 +46,7 @@ export function buildReport(def: AssessmentDefinition, answers: Answers, result:
     const items = def.questions.flatMap((q) => {
       if (q.type !== "scale" || q.dimension !== d.id) return [];
       const v = answers[q.id] as number;
-      return [{ question: q.label[locale], value: v, answer: q.options.find((o) => o.value === v)!.label[locale], next: q.options.find((o) => o.value === v + 1)?.label[locale] ?? null }];
+      return [{ question: q.label[locale], value: v, answer: q.options.find((o) => o.value === v)!.label[locale], target: v < 5 ? q.options.find((o) => o.value === (v < 4 ? 4 : 5))!.label[locale] : null }];
     });
     return { ...d, name: name(d.id), why: PLANS[d.id].why[locale], finding: rule ? def.rules[rule.rule].finding[locale] : null, action: rule ? def.rules[rule.rule].action[locale] : null, items };
   });

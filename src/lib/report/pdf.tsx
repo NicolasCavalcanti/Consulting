@@ -20,7 +20,7 @@ const s = StyleSheet.create({
   page: { fontFamily: "Lato", fontSize: 10, lineHeight: 1.5, color: C.ink, backgroundColor: "#fff", paddingTop: 64, paddingBottom: 56, paddingHorizontal: 48 },
   cover: { fontFamily: "Lato", backgroundColor: C.cream, padding: 0, color: C.ink },
   head: { position: "absolute", top: 28, left: 48, right: 48, flexDirection: "row", justifyContent: "space-between", fontSize: 7.5, color: C.slate },
-  foot: { position: "absolute", bottom: 26, left: 48, right: 48, flexDirection: "row", justifyContent: "space-between", fontSize: 7.5, color: C.slate, borderTopWidth: 0.5, borderTopColor: C.line, paddingTop: 7 },
+  foot: { position: "absolute", top: 795, lineHeight: 1, left: 48, right: 48, flexDirection: "row", justifyContent: "space-between", fontSize: 7.5, color: C.slate, borderTopWidth: 0.5, borderTopColor: C.line, paddingTop: 7 },
   h1: { fontSize: 21, fontWeight: 900, color: C.navy, lineHeight: 1.15, marginBottom: 12 },
   h2: { fontSize: 12.5, fontWeight: 700, color: C.navy, lineHeight: 1.25, marginTop: 16, marginBottom: 6 },
   p: { marginBottom: 8 },
@@ -33,7 +33,7 @@ const T = {
   pt: {
     doc: "Relatório de inteligência de projeto", conf: "Uso exclusivo do comprador", order: "Pedido", date: "Emitido em", auto: "Análise automatizada, baseada nos dados fornecidos pelo comprador.",
     summary: "Resumo executivo", overall: "Pontuação geral", weakest: "Onde agir primeiro", indic: "Indicadores calculados", sched: "Índice de prazo", cost: "Índice de custo", projM: "Duração projetada", projC: "Custo projetado",
-    months: "meses", ofBudget: "do orçamento", na: "Não calculado", input: "Informações fornecidas", dims: "Avaliação por dimensão", level: "Nível", now: "Situação informada", next: "Próximo nível", top: "Nível máximo da escala. Mantenha a prática.",
+    months: "meses", ofBudget: "do orçamento", na: "Não calculado", input: "Informações fornecidas", dims: "Avaliação por dimensão", level: "Nível", now: "Situação informada", next: "Onde chegar", top: "Nível máximo da escala. Mantenha a prática.",
     rec: "Recomendação", risks: "Fragilidades e riscos", weakness: "Fragilidades identificadas", ctx: "Riscos associados ao tipo de projeto", ctxNote: "Riscos comuns a projetos deste tipo. Verifique se se aplicam ao seu caso.", prio: "Priorização de ações",
     prioNote: "A ordem considera a distância de cada dimensão até 100 pontos e soma pontos quando há sinais adicionais: sua principal preocupação (15), índice de prazo ou custo abaixo de 0,90 (10), data fixa em risco (10) e vários fornecedores interligados (5).",
     area: "Dimensão", scoreH: "Pontuação", pts: "Prioridade", plan: "Plano de ação", d30: "Primeiros 30 dias", d60: "De 31 a 60 dias", d90: "De 61 a 90 dias", method: "Metodologia e limitações", how: "Como a pontuação é calculada", howInd: "Como os indicadores são calculados",
@@ -44,7 +44,7 @@ const T = {
   en: {
     doc: "Project intelligence report", conf: "For the buyer's use only", order: "Order", date: "Issued on", auto: "Automated analysis based on the data provided by the buyer.",
     summary: "Executive summary", overall: "Overall score", weakest: "Where to act first", indic: "Calculated indicators", sched: "Schedule index", cost: "Cost index", projM: "Projected duration", projC: "Projected cost",
-    months: "months", ofBudget: "of budget", na: "Not calculated", input: "Information provided", dims: "Assessment by dimension", level: "Level", now: "Reported situation", next: "Next level", top: "Top of the scale. Keep the practice.",
+    months: "months", ofBudget: "of budget", na: "Not calculated", input: "Information provided", dims: "Assessment by dimension", level: "Level", now: "Reported situation", next: "Target", top: "Top of the scale. Keep the practice.",
     rec: "Recommendation", risks: "Weaknesses and risks", weakness: "Weaknesses identified", ctx: "Risks associated with the project type", ctxNote: "Risks common to projects of this type. Check whether they apply to your case.", prio: "Action priorities",
     prioNote: "The order considers how far each dimension is from 100 points and adds points when there are further signals: your main concern (15), a schedule or cost index below 0.90 (10), a fixed date at risk (10) and several linked vendors (5).",
     area: "Dimension", scoreH: "Score", pts: "Priority", plan: "Action plan", d30: "First 30 days", d60: "Days 31 to 60", d90: "Days 61 to 90", method: "Methodology and limitations", how: "How the score is calculated", howInd: "How the indicators are calculated",
@@ -82,7 +82,7 @@ function Report({ m, meta }: { m: ReportModel; meta: PdfMeta }) {
   const weak = m.dimensions.filter((d) => d.finding).sort((a, b) => a.score - b.score);
   const pt = m.locale === "pt";
   const sentence = pt
-    ? `O projeto ${m.alias} obteve ${m.score} de 100 pontos, na faixa "${cls[m.classification].toLowerCase()}". As áreas que pedem atenção primeiro são ${top.map((x) => x.name.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " e $1")}.`
+    ? `${m.alias}: o projeto obteve ${m.score} de 100 pontos, na faixa "${cls[m.classification].toLowerCase()}". As áreas que pedem atenção primeiro são ${top.map((x) => x.name.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " e $1")}.`
     : `Project ${m.alias} scored ${m.score} out of 100, in the "${cls[m.classification].toLowerCase()}" band. The areas to address first are ${top.map((x) => x.name.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " and $1")}.`;
   const pace = i.scheduleIndex === null ? null : pt
     ? `Com ${num(i.elapsed, 0)} de ${num(i.planned, 0)} meses decorridos, o esperado seria ter ${i.expected}% do trabalho concluído. O informado é ${num(i.complete, 0)}%, com ${num(i.spent, 0)}% do orçamento gasto.`
@@ -154,12 +154,12 @@ function Report({ m, meta }: { m: ReportModel; meta: PdfMeta }) {
               <Text style={{ fontSize: 13, fontWeight: 900, color: C.navy }}>{d.name}</Text>
               <Text style={{ fontWeight: 700, color: CLASS_COLOR[d.classification] }}>{d.score} · {cls[d.classification]}</Text>
             </View>
-            <Text style={[s.muted, { marginBottom: 6 }]}>{d.why}</Text>
+            <Text style={[s.muted, { marginTop: 4, marginBottom: 7 }]}>{d.why}</Text>
             {d.items.map((q) => (
               <View key={q.question} style={{ marginBottom: 6 }}>
                 <Text style={{ fontWeight: 700 }}>{q.question}</Text>
                 <Text>{t.now} ({t.level.toLowerCase()} {q.value} {pt ? "de" : "of"} 5): {q.answer}.</Text>
-                <Text style={s.muted}>{q.next ? `${t.next}: ${q.next}.` : t.top}</Text>
+                <Text style={s.muted}>{q.target ? `${t.next}: ${q.target}.` : t.top}</Text>
               </View>
             ))}
             {d.action && <Text><Text style={{ fontWeight: 700, color: C.navy }}>{t.rec}: </Text>{d.action}</Text>}
