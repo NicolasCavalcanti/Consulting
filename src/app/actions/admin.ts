@@ -136,7 +136,7 @@ async function storeUpload(file: FormDataEntryValue | null, allowed: string[]) {
   if (!(file instanceof File) || !file.size) return { error: "Escolha um arquivo." };
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   if (!allowed.includes(ext)) return { error: `Formatos aceitos: ${allowed.join(", ")}.` };
-  if (file.size > 25_000_000) return { error: "O limite é de 25 MB por arquivo." };
+  if (file.size > 4_000_000) return { error: "O limite é de 4 MB por arquivo." }; // Vercel refuses bodies above 4.5 MB
   const data = Buffer.from(await file.arrayBuffer());
   const magic = data.subarray(0, 4).toString("latin1");
   if (ext === "pdf" ? magic !== "%PDF" : magic !== "PK\u0003\u0004") return { error: "O conteúdo não corresponde ao formato do arquivo." };

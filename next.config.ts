@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
-  experimental: { serverActions: { bodySizeLimit: "26mb" } },
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   serverExternalPackages: ["@react-pdf/renderer", "pg"],
   outputFileTracingIncludes: { "/**": ["./src/assets/fonts/*.woff", "./public/brand/*.png"] },
   async headers() {

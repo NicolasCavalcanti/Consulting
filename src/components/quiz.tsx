@@ -1,5 +1,5 @@
 "use client";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { Answers, Dimension, Question } from "@/lib/assessment/types";
 import type { Locale } from "@/content/types";
@@ -22,7 +22,6 @@ const visible = (qs: Question[], a: Answers) => qs.filter((q) => {
 /** One renderer for every questionnaire. The server validates and scores; nothing here is trusted. */
 export function Quiz({ locale, assessmentKey, version, questions, dimensions, text, resultPath, initial, entitlementId, canSave }: Props) {
   const router = useRouter();
-  const query = useSearchParams();
   const key = `cc_quiz_${assessmentKey}_${version}_${entitlementId ?? ""}`;
   const [answers, setAnswers] = useState<Answers>(initial ?? {});
   const [i, setI] = useState(0);
@@ -75,7 +74,7 @@ export function Quiz({ locale, assessmentKey, version, questions, dimensions, te
       try {
         const res = entitlementId
           ? await submitIntake({ entitlementId, answers })
-          : await submitAssessment({ key: assessmentKey, version, locale, answers, attribution: readAttribution(), entitlementId: query.get("for") ?? undefined });
+          : await submitAssessment({ key: assessmentKey, version, locale, answers, attribution: readAttribution(), entitlementId: new URLSearchParams(location.search).get("for") ?? undefined });
         if ("error" in res) return setError(text.error);
         localStorage.removeItem(key);
         router.push("redirect" in res && res.redirect ? res.redirect : `${resultPath}?id=${res.id}`);

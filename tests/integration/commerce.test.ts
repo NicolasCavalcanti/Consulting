@@ -9,6 +9,7 @@ import { scoreAssessment } from "@/lib/assessment/engine";
 import { submitBriefing } from "@/lib/crm";
 import { recordConsent, sendMail } from "@/lib/email";
 import { createCheckout, enqueueReport, handleStripeEvent, purchasable, retryJob, runJobs } from "@/lib/orders";
+import { library } from "@/lib/workspace";
 import { intake } from "../fixtures";
 
 vi.mock("react", async (o) => ({ ...(await o<typeof import("react")>()), cache: <T,>(f: T) => f }));
@@ -65,6 +66,16 @@ describe("payments", () => {
     await handleStripeEvent(refund(69700, "r2"));
     const s = await state(o.id);
     expect([s.order.status, s.ents[0].e.status, s.pays.reduce((a, p) => a + p.amountCents, 0)]).toEqual(["refunded", "revoked", 0]);
+  });
+  it("keeps a bought product in the library after it leaves the catalog (CA-012)", async () => {
+    const o = await order();
+    await handleStripeEvent(paid(o));
+    const { userId } = (await state(o.id)).ents[0].e;
+    await db.update(products).set({ status: "unpublished" }).where(eq(products.key, "project-intelligence-report"));
+    try {
+      expect(await purchasable("project-intelligence-report", "BRL")).toBeFalsy();
+      expect(await library(userId)).toHaveLength(1);
+    } finally { await db.update(products).set({ status: "published" }).where(eq(products.key, "project-intelligence-report")); }
   });
   it("suspends during a dispute and restores when it is won", async () => {
     const o = await order();

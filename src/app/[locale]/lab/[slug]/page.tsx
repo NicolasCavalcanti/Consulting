@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import type { Locale } from "@/content/types";
 import { t } from "@/content/ui";
 import { Quiz } from "@/components/quiz";
@@ -33,9 +32,7 @@ export default async function Page({ params }: P) {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: def.title[locale], description: def.description[locale], url: abs(locale, `/lab/${slug}`), applicationCategory: "BusinessApplication", operatingSystem: "Web", offers: { "@type": "Offer", price: 0, priceCurrency: "BRL" }, provider: orgRef() }} />
       <PageHead locale={locale} crumbs={[{ name: d.lab.title, path: "/lab" }, { name: def.title[locale], path: `/lab/${slug}` }]} title={def.title[locale]} lead={def.description[locale]} />
       <div className="border-y border-line bg-white"><div className="wrap py-10 md:py-14">
-        <Suspense>
-          <Quiz locale={locale} assessmentKey={a!.key} version={def.version} questions={def.questions} dimensions={def.dimensions} text={d.quiz} resultPath={toPublic(locale, "/lab/result")} />
-        </Suspense>
+        <Quiz locale={locale} assessmentKey={a!.key} version={def.version} questions={def.questions} dimensions={def.dimensions} text={d.quiz} resultPath={toPublic(locale, "/lab/result")} />
       </div></div>
       <div className="wrap grid gap-12 py-14 md:grid-cols-2 md:gap-20">
         <section><h2 className="h-item">{d.lab.measures}</h2><div className="mt-5"><Bullets items={def.dimensions.map((x) => `${x.name[locale]}: ${x.description[locale].toLowerCase()}`)} /></div></section>
