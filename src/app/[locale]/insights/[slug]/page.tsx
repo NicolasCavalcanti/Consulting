@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import type { Locale } from "@/content/types";
 import { t } from "@/content/ui";
 import { Crumbs, JsonLd } from "@/components/ui";
 import { formatDate, getArticles, getLinker, getProducts, getServices, getTranslations } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/env";
 import { renderMarkdown } from "@/lib/markdown";
+import { movedOrNotFound } from "@/lib/moved";
 import { abs, HREFLANG, orgRef, pageMeta, personRef } from "@/lib/seo";
 
 type P = { params: Promise<{ locale: Locale; slug: string }> };
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Page({ params }: P) {
   const { locale, slug } = await params;
   const a = await find(locale, slug);
-  if (!a) notFound();
+  if (!a) return movedOrNotFound(locale, `/insights/${slug}`);
   const d = t(locale);
   const [link, articles, services, products] = await Promise.all([getLinker(locale), getArticles(locale), getServices(), getProducts()]);
   const { html, headings, minutes } = renderMarkdown(a.body, link);

@@ -29,10 +29,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <Field name="serviceKey" label="Serviço relacionado" value={a?.serviceKey} options={[none, ...s.map((x) => [x.key, x.c.pt.name] as [string, string])]} /><Field name="productKey" label="Produto relacionado" value={a?.productKey} options={[none, ...p.map((x) => [x.key, x.c.pt.name] as [string, string])]} />
           <Field name="assessmentKey" label="Diagnóstico relacionado" value={a?.assessmentKey} options={[none, ...q.map((x) => [x.key, x.key] as [string, string])]} />
         </div>
-        <Field name="body" label="Texto (Markdown)" value={a?.body} rows={26} required hint="Links internos por chave, como /solutions/@value-blueprint, seguem funcionando se o endereço mudar." />
+        <Field name="body" label="Texto (Markdown)" value={a?.body} rows={26} required hint="Links internos por chave, como @service:value-blueprint, seguem funcionando se o endereço mudar." />
         <div className="panel grid gap-5 md:grid-cols-2"><Field name="status" label="Situação" value={a?.status ?? "draft"} options={PUBLISH_STATUS.map((x) => [x, tr(x)])} /><div className="self-end pb-3"><Check name="reviewed" label="Li o texto inteiro e confirmo fatos, fontes e tom." on={a?.status === "published"} /></div></div>
       </SaveForm>
-      {a && <details className="panel mt-8"><summary className="text-xl font-bold text-navy">Prévia da versão salva</summary><div className="prose mt-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(a.body, (t) => t) }} /></details>}
+      {a && <details className="panel mt-8"><summary className="text-xl font-bold text-navy">Prévia da versão salva</summary><div className="prose mt-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(a.body, (t) => t).html }} /></details>}
     </>
   );
 }

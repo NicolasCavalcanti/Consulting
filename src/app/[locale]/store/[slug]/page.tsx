@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Locale } from "@/content/types";
@@ -11,6 +10,7 @@ import { BuyLink } from "@/components/buy-link";
 import { Bullets, FaqList, JsonLd, PageHead } from "@/components/ui";
 import { getLinker, getProducts, getServices, money, slugOf } from "@/lib/catalog";
 import { paymentsEnabled, SITE_URL } from "@/lib/env";
+import { movedOrNotFound } from "@/lib/moved";
 import { abs, orgRef, pageMeta } from "@/lib/seo";
 import { getSetting } from "@/lib/settings";
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Page({ params }: P) {
   const { locale, slug } = await params;
   const p = await find(locale, slug);
-  if (!p) notFound();
+  if (!p) return movedOrNotFound(locale, `/store/${slug}`);
   const d = t(locale);
   const c = p.content[locale];
   const [link, services, company] = await Promise.all([getLinker(locale), getServices(), getSetting("company")]);

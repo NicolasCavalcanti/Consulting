@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import type { Locale } from "@/content/types";
 import { t } from "@/content/ui";
 import { Track } from "@/components/client";
 import { Bullets, FaqList, JsonLd, PageHead, Price } from "@/components/ui";
 import { getArticles, getLinker, getServices, slugOf } from "@/lib/catalog";
+import { movedOrNotFound } from "@/lib/moved";
 import { abs, orgRef, pageMeta } from "@/lib/seo";
 
 type P = { params: Promise<{ locale: Locale; slug: string }> };
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Page({ params }: P) {
   const { locale, slug } = await params;
   const s = await find(locale, slug);
-  if (!s) notFound();
+  if (!s) return movedOrNotFound(locale, `/solutions/${slug}`);
   const d = t(locale);
   const c = s.content[locale];
   const [link, articles, services] = await Promise.all([getLinker(locale), getArticles(locale), getServices()]);

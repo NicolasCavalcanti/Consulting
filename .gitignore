@@ -47,3 +47,7 @@ next-env.d.ts
 
 # paid product files never enter this repository
 /private/
+
+/.auth/
+/test-results/
+/playwright-report/
