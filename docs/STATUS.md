@@ -1,6 +1,6 @@
 # Concluído e pendente
 
-Situação em 23/12/2026. O sistema foi validado em ambiente de teste. Nenhuma integração real foi exercitada, porque ainda não há credenciais.
+Situação em 28/12/2026. O site está no ar em www.cavalcanticonsulting.com, com banco no Neon e e-mails pelo Resend. A Stripe foi validada só em ambiente de teste, porque ainda não há credenciais.
 
 ## Concluído: Release 1
 

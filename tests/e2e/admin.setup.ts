@@ -1,11 +1,12 @@
 import { ADMIN_STATE, expect, login, sql, test } from "./helpers";
 import { totp } from "../../src/lib/crypto";
 
-test("founder enrols the second factor, uploads the kit and publishes it", async ({ page }) => {
+test("founder turns on the second factor, uploads the kit and publishes it", async ({ page, browser }) => {
   await login(page, "admin@example.com", "/entrar?next=/admin");
-  await page.waitForURL("**/admin/mfa");
-  await page.goto("/admin/orders");
-  await expect(page).toHaveURL(/admin\/mfa/); // no page opens before the second factor
+  await expect(page.getByRole("heading", { name: "Cockpit" })).toBeVisible(); // the second factor is a suggestion
+  const suggestion = page.getByRole("link", { name: "Ativar a verificação em duas etapas" });
+  await suggestion.click();
+  await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible();
   const secret = (await page.getByTestId("totp-secret").textContent())!.trim();
   await page.getByLabel("Código de 6 dígitos").fill("000000");
   await page.getByRole("button", { name: "Confirmar" }).click();
@@ -13,6 +14,15 @@ test("founder enrols the second factor, uploads the kit and publishes it", async
   await page.getByLabel("Código de 6 dígitos").fill(totp(secret, Math.floor(Date.now() / 30_000)));
   await page.getByRole("button", { name: "Confirmar" }).click();
   await expect(page.getByRole("heading", { name: "Cockpit" })).toBeVisible();
+  await expect(suggestion).toHaveCount(0);
+
+  // Once it is on, a new access opens no page before the code.
+  const other = await (await browser.newContext()).newPage();
+  await login(other, "admin@example.com", "/entrar?next=/admin");
+  await other.waitForURL("**/admin/mfa");
+  await other.goto("/admin/orders");
+  await expect(other).toHaveURL(/admin\/mfa/);
+  expect((await other.request.get("/api/admin/export?t=contacts")).status()).toBe(404);
 
   await page.goto("/admin/catalog");
   await page.getByRole("link", { name: "Value Governance Kit" }).click();

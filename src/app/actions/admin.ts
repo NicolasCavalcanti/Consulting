@@ -40,7 +40,7 @@ export async function confirmMfa(_: AdminState, f: FormData): Promise<AdminState
   if (step === null) return { error: "Código inválido. Aguarde o próximo e tente de novo." };
   await db.update(users).set({ totpLastStep: step, totpEnabledAt: cur.user.totpEnabledAt ?? new Date() }).where(eq(users.id, cur.user.id));
   await db.update(sessions).set({ mfaVerifiedAt: new Date() }).where(eq(sessions.id, cur.session.id));
-  await audit(cur.user.id, "admin_login", "session", cur.session.id);
+  await audit(cur.user.id, cur.user.totpEnabledAt ? "admin_login" : "mfa_enabled", "session", cur.session.id);
   redirect("/admin");
 }
 

@@ -4,7 +4,7 @@
 
 - [x] Acesso por link de uso único, válido por 20 minutos. O token é guardado só como hash
 - [x] Sessão em cookie `HttpOnly`, `SameSite=Lax` e `Secure` em HTTPS: 30 dias para clientes, 12 horas para o administrador
-- [x] Segundo fator TOTP obrigatório no painel, com segredo cifrado e bloqueio de código repetido
+- [x] Segundo fator TOTP opcional no painel, por decisão do fundador em 28/12/2026. Segredo cifrado e bloqueio de código repetido
 - [x] Permissão validada no servidor em cada página, ação e arquivo
 - [x] Arquivo privado só para o dono, com endereço assinado válido por 2 minutos que ainda exige a sessão
 - [x] Webhook com assinatura verificada, idempotente e com conferência de valor e moeda
@@ -30,7 +30,7 @@
 ## Antes de publicar
 
 - [x] Repositório público por decisão do fundador. Nunca versionar `.env`, dados de clientes ou os arquivos pagos
-- [ ] Ativar segundo fator em GitHub, hospedagem, banco, Resend, Stripe e registro do domínio
+- [ ] Ativar segundo fator na caixa de e-mail de `ADMIN_EMAIL`, que recebe o acesso ao painel, e em GitHub, hospedagem, banco, Resend, Stripe e registro do domínio
 - [ ] Guardar `APP_SECRET` e códigos de recuperação em cofre de senhas
 - [ ] Ativar alertas de dependências no GitHub
 - [ ] Aceitar os contratos de tratamento de dados dos operadores: hospedagem, banco, e-mail e pagamento

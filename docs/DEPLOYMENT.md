@@ -14,7 +14,7 @@ A Netlify declara que o plano gratuito [aceita projetos comerciais](https://www.
 
 1. No [Neon](https://console.neon.tech), crie um projeto na região **AWS US East 2 (Ohio)**, a mesma das funções da Netlify. Copie o endereço em **Connect**, com **Connection pooling** ligado.
 2. Na [Netlify](https://app.netlify.com), importe o repositório do GitHub, branch `main`. Mantenha os campos de build preenchidos pelo `netlify.toml`.
-3. Cadastre as variáveis:
+3. Cadastre as variáveis em **Manage > Keys and secrets**, marcadas como **Contains secret values**. Para produção vale o campo **Live app**:
 
 | Variável | Valor |
 | --- | --- |
@@ -31,7 +31,7 @@ A Netlify declara que o plano gratuito [aceita projetos comerciais](https://www.
 | A | `@` | `75.2.60.5` |
 | CNAME | `www` | `NOME-DO-PROJETO.netlify.app` |
 
-6. Em **Domain management**, adicione `www.cavalcanticonsulting.com`. Confira se ele aparece em **Primary domain**. Se o principal for o endereço sem www, abra o menu do www e escolha **Set as primary domain**. A Netlify só permite essa troca depois de emitir o certificado, alguns minutos após o DNS ficar certo.
+6. Em **Name and address**, adicione `www.cavalcanticonsulting.com`. Confira se ele aparece em **Primary domain**. Se o principal for o endereço sem www, abra o menu do www e escolha **Set as primary domain**. A Netlify só permite essa troca depois de emitir o certificado, alguns minutos após o DNS ficar certo.
 7. Só então deixe o projeto público, em **Visitor access**. Com o endereço sem www como principal, a Netlify e o site redirecionam um para o outro sem parar.
 8. Adicione os dois endereços `.com.br` como endereços extras, com os mesmos registros no DNS deles. O site leva os quatro domínios e o endereço `netlify.app` para o www com 301. Se o nome do projeto mudar, atualize `REDIRECT_HOSTS` no `netlify.toml`.
 9. Desligue os Deploy Previews em **Project configuration > Build & deploy**. O repositório é público e ninguém de fora deve conseguir acionar um build.

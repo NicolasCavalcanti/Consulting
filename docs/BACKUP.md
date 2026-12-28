@@ -40,7 +40,7 @@ Ensaie a restauração antes do lançamento e a cada três meses.
 
 ## Perda do segundo fator do administrador
 
-Com acesso ao banco, execute e entre de novo para cadastrar outro aplicativo:
+Com acesso ao banco, execute o comando abaixo. O painel volta a abrir só com o link do e-mail, e você pode cadastrar outro aplicativo:
 
 ```sql
 update users set totp_secret = null, totp_enabled_at = null, totp_last_step = null where email = 'contato@cavalcanticonsulting.com';

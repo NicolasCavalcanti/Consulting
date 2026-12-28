@@ -6,6 +6,7 @@ import type { Locale } from "@/content/types";
 import { adminEmail, SITE_URL } from "./env";
 import { randomToken, sha256 } from "./crypto";
 import { sendMail } from "./email";
+import { audit } from "./ops";
 
 const COOKIE = "cc_session";
 const CLIENT_DAYS = 30;
@@ -48,7 +49,9 @@ export async function startSession(user: typeof users.$inferSelect) {
   const token = randomToken();
   const ms = user.role === "admin" ? ADMIN_HOURS * 3_600_000 : CLIENT_DAYS * 86_400_000;
   const expiresAt = new Date(Date.now() + ms);
-  await db.insert(sessions).values({ tokenHash: sha256(token), userId: user.id, expiresAt });
+  const [s] = await db.insert(sessions).values({ tokenHash: sha256(token), userId: user.id, expiresAt }).returning({ id: sessions.id });
+  // With the second factor on, the access counts only after the code: see confirmMfa.
+  if (user.role === "admin" && !user.totpEnabledAt) await audit(user.id, "admin_login", "session", s.id);
   await setCookie(token, expiresAt);
 }
 const setCookie = async (token: string, expires: Date) =>
@@ -70,10 +73,10 @@ export async function endSession() {
   jar.delete(COOKIE);
 }
 
-/** Admin with a second factor confirmed in this session. Every admin query and action goes through here (CA-014). */
+/** Admin of this session. Once the second factor is on, the session must also have confirmed its code. Every admin query and action goes through here (CA-014). */
 export async function getAdmin() {
   const s = await getSession();
-  return s?.user.role === "admin" && s.user.totpEnabledAt && s.session.mfaVerifiedAt ? s.user : null;
+  return s?.user.role === "admin" && (!s.user.totpEnabledAt || s.session.mfaVerifiedAt) ? s.user : null;
 }
 export class Forbidden extends Error { constructor() { super("forbidden"); } }
 export async function requireAdmin() {
