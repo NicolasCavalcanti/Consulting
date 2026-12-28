@@ -12,7 +12,7 @@ Toda integração fica desligada até receber as credenciais. O site nunca simul
 ## Resend
 
 1. Crie a conta e adicione o domínio `cavalcanticonsulting.com`.
-2. Publique os registros SPF, DKIM e DMARC que o Resend mostrar. Eles convivem com a caixa de e-mail atual: não remova os registros MX existentes.
+2. No DNS, adicione todos os registros que o Resend mostrar. Eles ficam em subdomínios e convivem com a caixa de e-mail atual: não edite nem remova os registros existentes.
 3. Crie uma chave com permissão de envio, preencha a variável e publique de novo. O remetente é `Cavalcanti Consulting <contato@cavalcanticonsulting.com>`; para mudar, use `EMAIL_FROM`.
 4. Peça um link em `/entrar` e confirme o recebimento fora da caixa de spam.
 
