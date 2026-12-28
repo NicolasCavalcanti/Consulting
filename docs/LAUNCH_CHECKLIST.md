@@ -15,7 +15,7 @@
 
 - [ ] Alertas de segredos e de dependências ativados no GitHub, porque o repositório é público
 - [x] Netlify e Neon, com `DATABASE_URL` e `APP_SECRET`
-- [ ] Resend com domínio verificado e e-mail de teste recebido
+- [x] Resend com domínio verificado e e-mail de teste entregue
 - [ ] Stripe com CNPJ, cartão, Pix e webhook
 - [x] DNS de `cavalcanticonsulting.com`
 - [ ] DNS de `cavalcanticonsulting.com.br`
