@@ -5,6 +5,8 @@ export const randomToken = (bytes = 32) => randomBytes(bytes).toString("base64ur
 export const sha256 = (v: string | Buffer) => createHash("sha256").update(v).digest("hex");
 const key = (purpose: string) => createHmac("sha256", appSecret()).update(`key:${purpose}`).digest();
 export const hmac = (purpose: string, value: string) => createHmac("sha256", key(purpose)).update(value).digest("base64url");
+/** Protects the maintenance route. Derived from APP_SECRET unless an external scheduler needs a value of its own. */
+export const cronSecret = () => process.env.CRON_SECRET?.trim() || hmac("cron", "maintenance");
 
 export function safeEqual(a: string, b: string) {
   const x = Buffer.from(a);

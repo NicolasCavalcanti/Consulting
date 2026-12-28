@@ -3,7 +3,7 @@ import { Check, Field, Hidden, Title } from "@/components/admin/ui";
 import { SaveForm } from "@/components/admin/save-form";
 import { db, products, services } from "@/db";
 import { adminPage } from "@/lib/admin-page";
-import { cronSecret, emailConfig, gtmId, paymentsEnabled } from "@/lib/env";
+import { emailConfig, gtmId, paymentsEnabled } from "@/lib/env";
 import { getSetting, type FounderEntry } from "@/lib/settings";
 
 const DAYS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
@@ -18,7 +18,7 @@ export default async function Page() {
   return (
     <>
       <Title>Configurações</Title>
-      <section className="panel mb-5"><h2 className="mb-3 text-xl font-bold">Integrações</h2><ul className="grid gap-1.5">{([["Pagamentos (Stripe)", paymentsEnabled()], ["E-mail (Resend)", Boolean(emailConfig())], ["Rotinas automáticas (CRON_SECRET)", Boolean(cronSecret())], ["Google Tag Manager, opcional", Boolean(gtmId())]] as [string, boolean][]).map(([n, on]) => <li key={n}><strong>{n}:</strong> <span className={on ? "text-green" : "text-amber"}>{on ? "configurado" : "desligado"}</span></li>)}</ul><p className="mt-3 text-slate">As credenciais ficam no provedor de hospedagem e nunca aparecem aqui.</p></section>
+      <section className="panel mb-5"><h2 className="mb-3 text-xl font-bold">Integrações</h2><ul className="grid gap-1.5">{([["Pagamentos (Stripe)", paymentsEnabled()], ["E-mail (Resend)", Boolean(emailConfig())], ["Google Tag Manager, opcional", Boolean(gtmId())]] as [string, boolean][]).map(([n, on]) => <li key={n}><strong>{n}:</strong> <span className={on ? "text-green" : "text-amber"}>{on ? "configurado" : "desligado"}</span></li>)}</ul><p className="mt-3 text-slate">As credenciais ficam no provedor de hospedagem e nunca aparecem aqui.</p></section>
       <Box title="Perfil do fundador e currículo" k="founder" open>
         <Check name="openToWork" label="Aberto a oportunidades profissionais" on={f.openToWork} />
         <div className="grid gap-5 md:grid-cols-2"><Field name="bioPt" label="Biografia em português" value={f.bio.pt} rows={6} /><Field name="bioEn" label="Biografia em inglês" value={f.bio.en} rows={6} /></div>

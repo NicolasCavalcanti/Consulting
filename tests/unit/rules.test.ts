@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SERVICES } from "@/content/services";
 import { t } from "@/content/ui";
 import { computeSlots, zonedToUtc } from "@/lib/booking";
-import { decrypt, encrypt, totp, verifyTotp } from "@/lib/crypto";
+import { cronSecret, decrypt, encrypt, totp, verifyTotp } from "@/lib/crypto";
 import { fromFields, toFields } from "@/lib/json-form";
 import { scoreLead } from "@/lib/leads";
 import { renderMarkdown } from "@/lib/markdown";
@@ -40,6 +40,7 @@ describe("booking slots", () => {
 });
 
 describe("security helpers", () => {
+  afterEach(() => vi.unstubAllEnvs());
   it("matches the RFC 6238 vector and refuses replays", () => {
     const secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
     expect(totp(secret, 1)).toBe("287082");
@@ -54,6 +55,16 @@ describe("security helpers", () => {
     expect(() => decrypt(c.slice(0, -3) + (c.endsWith("AAA") ? "BBB" : "AAA"))).toThrow();
   });
   it.each(["https://evil.com", "//evil.com", "/\\evil.com", "javascript:alert(1)", null])("refuses open redirect %s", (t) => expect(safeRedirect(t, "/ok")).toBe("/ok"));
+  it("derives the maintenance key from APP_SECRET unless one is given", () => {
+    vi.stubEnv("CRON_SECRET", "");
+    vi.stubEnv("APP_SECRET", "a".repeat(32));
+    const derived = cronSecret();
+    expect(derived).toMatch(/^[\w-]{43}$/);
+    vi.stubEnv("APP_SECRET", "b".repeat(32));
+    expect(cronSecret()).not.toBe(derived);
+    vi.stubEnv("CRON_SECRET", "external");
+    expect(cronSecret()).toBe("external");
+  });
   it("sanitizes article HTML", () => expect(renderMarkdown("<script>alert(1)</script><img src=x onerror=alert(1)>\n\n[x](javascript:alert(1))", (h) => h).html).not.toMatch(/script|onerror|javascript:/));
   it("keeps only known attribution keys", () => expect(parseAttribution('{"utm_source":"linkedin","x":"y","gclid":5}')).toEqual({ utm_source: "linkedin" }));
   it("names channels", () => expect([channelOf({ gclid: "1" }), channelOf({ referrer: "www.google.com" }), channelOf({ referrer: "chatgpt.com" }), channelOf({})]).toEqual(["pago: google", "busca orgânica", "assistentes de IA", "direto"]));

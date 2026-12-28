@@ -12,7 +12,7 @@ São metas propostas. Confirme-as no primeiro ensaio de restauração.
 ## Rotina
 
 1. Ligue a restauração pontual do provedor. No Neon, o plano gratuito guarda apenas 6 horas e não inclui restauração instantânea.
-2. Faça uma cópia diária fora do provedor e mantenha 30 diárias e 12 mensais, criptografadas:
+2. Faça uma cópia diária fora do provedor e mantenha 30 diárias e 12 mensais, criptografadas. Use em `DATABASE_URL_UNPOOLED` o endereço do Neon sem o trecho `-pooler`:
 
 ```bash
 pg_dump "$DATABASE_URL_UNPOOLED" --format=custom --no-owner --file="cavalcanti-$(date +%F).dump"

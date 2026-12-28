@@ -1,4 +1,5 @@
 import type { Config } from "@netlify/functions";
+import { cronSecret } from "../../src/lib/crypto";
 
 /**
  * Calls the app's own maintenance route: retries, reminders and retention.
@@ -6,7 +7,7 @@ import type { Config } from "@netlify/functions";
  */
 export default async function maintenance() {
   const res = await fetch(`${process.env.URL}/api/cron`, {
-    headers: { authorization: `Bearer ${process.env.CRON_SECRET ?? ""}` },
+    headers: { authorization: `Bearer ${cronSecret()}` },
     signal: AbortSignal.timeout(28_000),
   });
   console.log("cron", res.status, (await res.text()).slice(0, 500));
