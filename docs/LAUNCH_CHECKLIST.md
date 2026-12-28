@@ -13,8 +13,8 @@
 
 ## Contas e acessos
 
-- [ ] Repositório privado
-- [ ] Vercel Pro e PostgreSQL de produção
+- [ ] Alertas de segredos e de dependências ativados no GitHub, porque o repositório é público
+- [ ] Netlify e Neon, com as quatro variáveis
 - [ ] Resend com domínio verificado e e-mail de teste recebido
 - [ ] Stripe com CNPJ, cartão, Pix e webhook
 - [ ] DNS dos quatro domínios

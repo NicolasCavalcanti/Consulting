@@ -26,7 +26,7 @@ Em desenvolvimento, sem provedor de e-mail, o link de acesso aparece no terminal
 | `npm test` | Testes unitários e de integração. Exige um banco com `test` no nome, em `TEST_DATABASE_URL` |
 | `npm run test:e2e` | Recria o banco de teste, compila e percorre o site no navegador com um provedor de pagamento simulado |
 | `npm run db:generate` | Gera a migration depois de alterar `src/db/schema.ts` |
-| `npm run vercel-build` | Migra, semeia e compila. É o comando de deploy |
+| `npm run deploy-build` | Migra, semeia e compila. É o comando de deploy |
 
 ## Estrutura
 
@@ -53,3 +53,7 @@ Em desenvolvimento, sem provedor de e-mail, o link de acesso aparece no terminal
 - [Custos recorrentes](docs/COSTS.md)
 
 Os arquivos pagos do Value Governance Kit não ficam neste repositório. Eles são enviados pelo painel e guardados no banco.
+
+## Direitos
+
+© Cavalcanti Consulting. Todos os direitos reservados. O código está visível para consulta, sem licença de uso, cópia ou distribuição. As bibliotecas e a fonte Lato seguem as próprias licenças.

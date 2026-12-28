@@ -9,7 +9,7 @@ import { log, raiseException } from "@/lib/ops";
 import { flagPendingInputs, runJobs } from "@/lib/orders";
 import { purgeRateLimits } from "@/lib/ratelimit";
 
-export const maxDuration = 120;
+export const maxDuration = 60;
 const MONTHS_24 = 730 * 86_400_000;
 
 /** Retries, reminders and retention. Every step is idempotent, and one failure never stops the others. */

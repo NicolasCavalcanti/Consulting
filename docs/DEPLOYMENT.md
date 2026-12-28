@@ -4,37 +4,63 @@
 | --- | --- | --- | --- |
 | Desenvolvimento | Local | Chave de teste ou desligado | Não |
 | Teste | Nome precisa conter `test`. É recriado a cada execução | Provedor simulado local | Não se aplica |
-| Preview na Vercel | Banco separado da produção | Chave de teste | Bloqueada |
 | Produção | Gerenciado, com backup | Somente chave de produção | Permitida |
 
-Nunca use o banco de produção em previews: o build aplica migrations.
+Previews ficam desligados, porque o build aplica migrations no banco de produção.
 
-## Primeira publicação na Vercel
+## Hospedagem: Netlify e Neon, planos gratuitos
 
-1. Crie um projeto PostgreSQL. Recomendação: Neon na região de São Paulo, se disponível, para ficar perto da função `gru1`.
-2. Importe este repositório na Vercel. O plano Hobby [proíbe uso comercial](https://vercel.com/legal/terms) e [só aceita rotinas diárias](https://vercel.com/docs/cron-jobs/usage-and-pricing), portanto é necessário o Pro.
-3. Preencha as variáveis de `.env.example`, separando produção e preview.
-   - `APP_SECRET`: gere com `openssl rand -base64 48` e guarde em um cofre de senhas. Trocar esse valor encerra os links temporários e exige refazer o segundo fator.
-   - `DATABASE_URL`: endereço com pool. `DATABASE_URL_UNPOOLED`: endereço direto, usado nas migrations.
-   - `CRON_SECRET`: outro valor aleatório.
+A Netlify declara que o plano gratuito [aceita projetos comerciais](https://www.netlify.com/guides/netlify-vs-vercel/). A configuração está em `netlify.toml`.
+
+1. No [Neon](https://console.neon.tech), crie um projeto na região **AWS US East 2 (Ohio)**, a mesma das funções da Netlify. Copie dois endereços em **Connect**: com e sem **Connection pooling**.
+2. Na [Netlify](https://app.netlify.com), importe o repositório do GitHub, branch `main`. Mantenha os campos de build preenchidos pelo `netlify.toml`.
+3. Cadastre as variáveis:
+
+| Variável | Valor |
+| --- | --- |
+| `DATABASE_URL` | Endereço do Neon com pooling |
+| `DATABASE_URL_UNPOOLED` | Endereço do Neon sem pooling, usado nas migrations |
+| `APP_SECRET` | 48 caracteres aleatórios. Guarde em um cofre de senhas: trocar esse valor exige refazer o segundo fator |
+| `CRON_SECRET` | Outro valor aleatório, só com letras e números |
+
+`NEXT_PUBLIC_SITE_URL` e `REDIRECT_HOSTS` já estão no `netlify.toml`. `ADMIN_EMAIL` é `contato@cavalcanticonsulting.com` se não for informado. As demais estão em [Integrações](INTEGRATIONS.md).
+
 4. Publique. O build migra o banco, carrega o conteúdo inicial e compila.
-5. Adicione os quatro domínios na Vercel e aponte o DNS como ela indicar: `www.cavalcanticonsulting.com` (principal), `cavalcanticonsulting.com`, `www.cavalcanticonsulting.com.br` e `cavalcanticonsulting.com.br`. Deixe todos ligados ao projeto. O site redireciona com 301 para o principal.
-6. Ligue as [integrações](INTEGRATIONS.md) e siga a [lista de prontidão](LAUNCH_CHECKLIST.md).
+5. Use **Make public** no projeto. Um projeto privado não recebe o webhook da Stripe.
+6. Desligue os Deploy Previews em **Project configuration > Build & deploy**. O repositório é público e ninguém de fora deve conseguir acionar um build.
+7. Em **Domain management**, adicione `www.cavalcanticonsulting.com` como principal. A Netlify inclui o domínio sem www. Adicione os dois endereços `.com.br` como aliases. O site redireciona todos com 301.
+8. No DNS, crie [os registros](https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/) e preserve MX e TXT:
+
+| Tipo | Nome | Valor |
+| --- | --- | --- |
+| A | `@` | `75.2.60.5` |
+| CNAME | `www` | `NOME-DO-PROJETO.netlify.app` |
+
+## Limites do plano gratuito
+
+| Serviço | Limite por mês | Ao atingir |
+| --- | --- | --- |
+| Netlify | [300 créditos](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/how-credits-work/). Cada publicação usa 15, cada GB trafegado usa 20 | O site inteiro sai do ar até o mês seguinte |
+| Neon | [100 CU-horas](https://neon.com/faqs/free-plan-limits-and-quotas), cerca de 400 horas de banco ativo, e 1 GB | Formulários, login e loja param até o mês seguinte |
+
+- O selo "Powered by Netlify" aparece no site e [não pode ser retirado](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/) em contas gratuitas novas.
+- As funções rodam nos Estados Unidos. Páginas em cache são servidas pela CDN.
+- A rotina de manutenção roda a cada 30 minutos. Com 10 minutos, o banco quase não descansaria e o limite poderia acabar antes do fim do mês.
+- O histórico do banco é de 6 horas. Faça a [cópia externa](BACKUP.md).
+- Cada `push` na `main` gasta 15 créditos. Agrupe alterações.
+
+Confira o consumo toda semana nos dois painéis, principalmente antes de iniciar anúncios.
 
 ## Atualizações
 
-- Abra um pull request, espere o CI passar e confira o preview antes de juntar.
+- Abra um pull request e espere o CI passar antes de juntar.
 - Migrations devem ser compatíveis com a versão anterior do código: primeiro adicione, depois remova em outra publicação.
-- Para voltar atrás, use a função de rollback da Vercel. Ela não desfaz migrations.
+- Para voltar atrás, republique um deploy anterior na Netlify. Isso não desfaz migrations.
 
 ## Outra hospedagem
 
-Qualquer servidor com Node 22 funciona: `npm ci`, `npm run vercel-build` e `npm start` atrás de HTTPS. Agende uma chamada a cada 10 minutos:
+Qualquer servidor com Node 22 funciona: `npm ci`, `npm run deploy-build` e `npm start` atrás de HTTPS, com `NEXT_PUBLIC_SITE_URL` e `REDIRECT_HOSTS` definidos no build. O proxy na frente precisa definir `x-real-ip`. Agende uma chamada a cada 10 a 30 minutos:
 
 ```bash
 curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://www.cavalcanticonsulting.com/api/cron
 ```
-
-## Observação sobre a rotina agendada
-
-A Vercel classifica Cron Jobs como recurso legado e planeja migrá-lo para Schedules. O formato atual segue aceito. Quando houver prazo, a mudança fica restrita ao `vercel.json`.
