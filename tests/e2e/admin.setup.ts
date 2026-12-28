@@ -6,6 +6,7 @@ test("founder enrols the second factor, uploads the kit and publishes it", async
   await page.waitForURL("**/admin/mfa");
   await page.goto("/admin/orders");
   await expect(page).toHaveURL(/admin\/mfa/); // no page opens before the second factor
+  await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible();
   const secret = (await page.getByTestId("totp-secret").textContent())!.trim();
   await page.getByLabel("Código de 6 dígitos").fill("000000");
   await page.getByRole("button", { name: "Confirmar" }).click();

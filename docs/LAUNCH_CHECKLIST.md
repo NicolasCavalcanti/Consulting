@@ -14,10 +14,11 @@
 ## Contas e acessos
 
 - [ ] Alertas de segredos e de dependências ativados no GitHub, porque o repositório é público
-- [ ] Netlify e Neon, com `DATABASE_URL` e `APP_SECRET`
+- [x] Netlify e Neon, com `DATABASE_URL` e `APP_SECRET`
 - [ ] Resend com domínio verificado e e-mail de teste recebido
 - [ ] Stripe com CNPJ, cartão, Pix e webhook
-- [ ] DNS dos quatro domínios
+- [x] DNS de `cavalcanticonsulting.com`
+- [ ] DNS de `cavalcanticonsulting.com.br`
 - [ ] Emissão de nota fiscal definida
 
 ## Verificação em produção
@@ -27,7 +28,7 @@
 - [ ] Fazer o diagnóstico completo pelo celular
 - [ ] Enviar um briefing e conferir o e-mail e a oportunidade
 - [ ] Comprar o relatório com cartão e com Pix, baixar o PDF e reembolsar
-- [ ] Chamar a rotina agendada e conferir o retorno
+- [x] Conferir a primeira execução da rotina agendada
 - [ ] Restaurar um backup em banco separado
 - [ ] Conferir os redirecionamentos dos quatro domínios
 - [ ] Enviar `sitemap.xml` ao Search Console
