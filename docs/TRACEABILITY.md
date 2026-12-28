@@ -68,7 +68,7 @@
 | CA-011 | Preferência de comunicação | `commerce.test` |
 | CA-012 | Produto desativado | `commerce.test` |
 | CA-013 | Inglês | `site.spec` |
-| CA-014 | Administração protegida | `flows.spec`, fluxo 8 |
+| CA-014 | Administração protegida. Segundo fator opcional por decisão do fundador | `flows.spec`, fluxo 8, e `admin.setup` |
 | CA-015 | SEO | `site.spec` |
 
 ## Regras de negócio

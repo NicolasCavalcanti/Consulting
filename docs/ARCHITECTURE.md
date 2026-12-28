@@ -5,7 +5,7 @@ Monólito modular em Next.js com PostgreSQL. Uma aplicação e um banco atendem 
 ```mermaid
 flowchart LR
   V[Visitante ou cliente] --> N[Next.js]
-  A[Administrador com MFA] --> N
+  A[Administrador] --> N
   N --> P[(PostgreSQL: dados, arquivos, filas, e-mails)]
   N -- cria sessão de pagamento --> S[Stripe Checkout]
   S -- webhook assinado --> N
@@ -81,7 +81,7 @@ Fonte Lato hospedada no próprio site, com Arial como reserva. Largura máxima d
 | 01 | Monólito modular em Next.js com PostgreSQL | Uma pessoa opera a plataforma | Fila, arquivos e e-mails usam o mesmo banco |
 | 02 | Português na raiz, inglês em `/en`, endereços traduzidos | Brasil é o mercado principal e o endereço ajuda na busca | `routes.ts` traduz os caminhos. Endereços antigos redirecionam |
 | 03 | Acesso por link no e-mail, sem senha | Não há senha para vazar e o comprador não precisa criar conta | Sem e-mail configurado ninguém entra. O PRD sugeria um serviço gerenciado, que adicionaria custo e dependência |
-| 04 | Administrador é apenas `ADMIN_EMAIL`, com TOTP | Reduz a superfície de ataque | Um único administrador nesta versão |
+| 04 | Administrador é apenas `ADMIN_EMAIL`, com TOTP opcional | Reduz a superfície de ataque sem travar o primeiro acesso | Um único administrador nesta versão. Sem TOTP, a caixa de e-mail protege o painel |
 | 05 | Arquivos privados no PostgreSQL | Um backup cobre tudo e o acesso é validado no servidor | Limite de 4 MB por arquivo. Migrar para object storage se o volume passar de alguns GB |
 | 06 | Stripe Checkout hospedado | O site nunca recebe dados de cartão | Pix e cartão são ligados na Stripe |
 | 07 | Fila no PostgreSQL com `for update skip locked` | Volume baixo e nenhum serviço extra | Processa logo após a requisição e a rotina de 30 minutos recupera falhas |

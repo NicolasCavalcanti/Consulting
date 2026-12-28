@@ -23,7 +23,8 @@
 
 ## Verificação em produção
 
-- [ ] Entrar no painel e cadastrar o segundo fator
+- [ ] Entrar no painel
+- [ ] Ativar o segundo fator, sugerido na primeira tela do painel
 - [ ] Enviar `Value-Governance-Kit-1.0.zip` em **Catálogo** e publicar o produto
 - [ ] Fazer o diagnóstico completo pelo celular
 - [ ] Enviar um briefing e conferir o e-mail e a oportunidade

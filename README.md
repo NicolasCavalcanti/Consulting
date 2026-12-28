@@ -14,7 +14,7 @@ npm run db:seed               # serviços, produtos, diagnósticos e artigos (co
 npm run dev                   # http://localhost:3000
 ```
 
-Em desenvolvimento, sem provedor de e-mail, o link de acesso aparece no terminal. Peça acesso em `/entrar` com o endereço de `ADMIN_EMAIL` para abrir o painel em `/admin`. O primeiro acesso pede a configuração do segundo fator.
+Em desenvolvimento, sem provedor de e-mail, o link de acesso aparece no terminal. Peça acesso em `/entrar` com o endereço de `ADMIN_EMAIL` para abrir o painel em `/admin`. O segundo fator é opcional e é ativado no próprio painel.
 
 `npm run db:seed -- --publish-articles` publica os artigos de uma vez. Use somente depois da revisão editorial.
 
