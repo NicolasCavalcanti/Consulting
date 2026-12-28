@@ -2,9 +2,11 @@
 const get = (k: string) => process.env[k]?.trim() || undefined;
 
 export const APP_ENV = () => (get("APP_ENV") ?? (process.env.NODE_ENV === "production" ? "production" : "development")) as "development" | "test" | "production";
-export const SITE_URL = () => (get("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, "");
+export const SITE_URL = () => (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000").replace(/\/$/, "");
+/** Set at build time in next.config.ts. Previews are never indexed. */
+const isPreview = () => Boolean(process.env.DEPLOY_CONTEXT) && process.env.DEPLOY_CONTEXT !== "production";
 /** Only the canonical production host may be indexed; previews never are. */
-export const isIndexable = () => APP_ENV() === "test" || (APP_ENV() === "production" && get("VERCEL_ENV") !== "preview");
+export const isIndexable = () => APP_ENV() === "test" || (APP_ENV() === "production" && !isPreview());
 
 export function appSecret() {
   const s = get("APP_SECRET");
@@ -26,7 +28,7 @@ export const stripeConfig = () => {
   if (!secretKey || !webhookSecret) return undefined;
   const apiHost = get("STRIPE_API_HOST");
   if (apiHost && APP_ENV() !== "test") throw new Error("STRIPE_API_HOST is only allowed when APP_ENV=test.");
-  if (APP_ENV() === "production" && !secretKey.startsWith("sk_live_") && !secretKey.startsWith("rk_live_") && get("VERCEL_ENV") !== "preview")
+  if (APP_ENV() === "production" && !secretKey.startsWith("sk_live_") && !secretKey.startsWith("rk_live_") && !isPreview())
     return undefined; // Test keys must never sell in production.
   return { secretKey, webhookSecret, apiHost };
 };
@@ -34,4 +36,4 @@ export const stripeConfig = () => {
 /** A sale needs e-mail too: without it the buyer could not reach what they paid for. */
 export const paymentsEnabled = () => Boolean(stripeConfig() && (emailConfig() || APP_ENV() !== "production"));
 export const cronSecret = () => get("CRON_SECRET");
-export const gtmId = () => get("NEXT_PUBLIC_GTM_ID");
+export const gtmId = () => process.env.NEXT_PUBLIC_GTM_ID?.trim() || undefined;

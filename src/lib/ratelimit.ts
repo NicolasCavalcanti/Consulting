@@ -14,8 +14,8 @@ export async function hit(key: string, limit: number, windowSec: number) {
 
 export async function clientKey() {
   const h = await headers();
-  // On Vercel x-real-ip is set by the platform and cannot be spoofed by the client.
-  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  // Netlify sets its own header and the visitor cannot forge it. Behind another proxy, x-real-ip must be set by it.
+  const ip = (process.env.ON_NETLIFY ? h.get("x-nf-client-connection-ip") : null) ?? h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   return hmac("ip", ip).slice(0, 22);
 }
 export const allow = async (scope: string, limit: number, windowSec: number, extra = "") =>

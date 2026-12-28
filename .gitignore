@@ -51,3 +51,6 @@ next-env.d.ts
 /.auth/
 /test-results/
 /playwright-report/
+
+# hosting
+/.netlify/

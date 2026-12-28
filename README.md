@@ -26,7 +26,7 @@ Em desenvolvimento, sem provedor de e-mail, o link de acesso aparece no terminal
 | `npm test` | Testes unitários e de integração. Exige um banco com `test` no nome, em `TEST_DATABASE_URL` |
 | `npm run test:e2e` | Recria o banco de teste, compila e percorre o site no navegador com um provedor de pagamento simulado |
 | `npm run db:generate` | Gera a migration depois de alterar `src/db/schema.ts` |
-| `npm run vercel-build` | Migra, semeia e compila. É o comando de deploy |
+| `npm run deploy-build` | Migra, semeia e compila. É o comando de deploy |
 
 ## Estrutura
 

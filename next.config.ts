@@ -21,6 +21,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Inlined at build time, so the proxy and the functions see them on any host.
+  env: { REDIRECT_HOSTS: process.env.REDIRECT_HOSTS ?? "", DEPLOY_CONTEXT: process.env.CONTEXT ?? process.env.VERCEL_ENV ?? "", ON_NETLIFY: process.env.NETLIFY ? "1" : "" },
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },

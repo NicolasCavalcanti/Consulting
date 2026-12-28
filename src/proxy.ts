@@ -6,7 +6,7 @@ const aliasHosts = new Set((process.env.REDIRECT_HOSTS ?? "").split(",").map((h)
 
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-  const host = req.headers.get("host") ?? "";
+  const host = req.headers.get("host") ?? req.nextUrl.host;
 
   // .com.br and apex consolidate all authority into the canonical host.
   if (canonicalHost && aliasHosts.has(host)) {
