@@ -13,7 +13,7 @@
 
 ## Contas e acessos
 
-- [ ] Repositório privado
+- [ ] Alertas de segredos e de dependências ativados no GitHub, porque o repositório é público
 - [ ] Vercel Pro e PostgreSQL de produção
 - [ ] Resend com domínio verificado e e-mail de teste recebido
 - [ ] Stripe com CNPJ, cartão, Pix e webhook

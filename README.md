@@ -53,3 +53,7 @@ Em desenvolvimento, sem provedor de e-mail, o link de acesso aparece no terminal
 - [Custos recorrentes](docs/COSTS.md)
 
 Os arquivos pagos do Value Governance Kit não ficam neste repositório. Eles são enviados pelo painel e guardados no banco.
+
+## Direitos
+
+© Cavalcanti Consulting. Todos os direitos reservados. O código está visível para consulta, sem licença de uso, cópia ou distribuição. As bibliotecas e a fonte Lato seguem as próprias licenças.

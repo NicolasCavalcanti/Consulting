@@ -29,7 +29,7 @@
 
 ## Antes de publicar
 
-- [ ] Tornar o repositório privado
+- [x] Repositório público por decisão do fundador. Nunca versionar `.env`, dados de clientes ou os arquivos pagos
 - [ ] Ativar segundo fator em GitHub, hospedagem, banco, Resend, Stripe e registro do domínio
 - [ ] Guardar `APP_SECRET` e códigos de recuperação em cofre de senhas
 - [ ] Ativar alertas de dependências no GitHub
@@ -50,3 +50,11 @@
 3. Avaliar quais titulares e dados foram atingidos.
 4. Consultar assessoria jurídica sobre a comunicação à ANPD e aos titulares.
 5. Registrar causa, impacto e correção.
+
+## O que fica visível no repositório público
+
+- As regras e os textos que geram o Project Intelligence Report. Quem souber programar pode gerar um relatório semelhante sem comprar.
+- Os artigos ainda em rascunho e a documentação, inclusive esta lista de riscos.
+- Três páginas de amostra do Value Governance Kit e três do relatório, as mesmas exibidas na loja.
+
+Os arquivos editáveis do kit e o código que os produz não estão no repositório nem no histórico.
