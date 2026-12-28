@@ -10,6 +10,7 @@ import { Track } from "@/components/client";
 import { EmailResultForm } from "@/components/forms";
 import { ScoreBars, StatusTag } from "@/components/ui";
 import { getArticles, getLinker, getProducts, money } from "@/lib/catalog";
+import { emailReady } from "@/lib/env";
 
 type P = { params: Promise<{ locale: Locale }>; searchParams: Promise<{ id?: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -50,10 +51,10 @@ export default async function Page({ params, searchParams }: P) {
           })}</ol>
         ) : <p className="mt-4 max-w-[62ch]">{d.result.none}</p>}
       </div></section>
-      <section className="border-t border-line bg-soft"><div className="wrap grid gap-6 py-14 lg:grid-cols-3">
+      <section className="border-t border-line bg-soft"><div className={`wrap grid gap-6 py-14 ${emailReady() ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
         {report && <div className="panel flex flex-col border-t-[3px] border-t-red"><h2 className="h-item">{d.result.reportTitle}</h2><p className="mt-3 grow">{d.result.reportText}</p>{price && <p className="mt-4 text-xl font-black text-navy">{money(price.amountCents, price.currency, locale)}</p>}<Link className="btn mt-4" href={`${link(`/store/@${report.key}`)}?a=${row.s.id}`}>{d.result.reportBtn}</Link></div>}
         <div className="panel flex flex-col"><h2 className="h-item">{d.result.consultTitle}</h2><p className="mt-3 grow">{d.result.consultText}</p><Link className="btn btn-2 mt-4" href={link(`/contact?s=${def.relatedServiceKey}&a=${row.s.id}`)}>{d.result.consultBtn}</Link></div>
-        <div className="panel"><h2 className="h-item">{d.result.emailTitle}</h2><EmailResultForm locale={locale} id={row.s.id} text={{ ...d.form, btn: d.result.emailBtn, ok: d.result.emailOk }} /></div>
+        {emailReady() && <div className="panel"><h2 className="h-item">{d.result.emailTitle}</h2><EmailResultForm locale={locale} id={row.s.id} text={{ ...d.form, btn: d.result.emailBtn, ok: d.result.emailOk }} /></div>}
       </div></section>
       <div className="wrap grid gap-12 py-14 md:grid-cols-2 md:gap-20">
         <section><h2 className="h-item">{d.result.method}</h2><p className="mt-3">{def.methodology[locale]}</p><h2 className="h-item mt-8">{d.result.limits}</h2><p className="mt-3">{def.limitations[locale]}</p></section>

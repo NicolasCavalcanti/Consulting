@@ -3,6 +3,7 @@ import { SERVICES } from "@/content/services";
 import { t } from "@/content/ui";
 import { computeSlots, zonedToUtc } from "@/lib/booking";
 import { cronSecret, decrypt, encrypt, totp, verifyTotp } from "@/lib/crypto";
+import { emailConfig, emailReady, paymentsEnabled } from "@/lib/env";
 import { fromFields, toFields } from "@/lib/json-form";
 import { scoreLead } from "@/lib/leads";
 import { renderMarkdown } from "@/lib/markdown";
@@ -64,6 +65,12 @@ describe("security helpers", () => {
     expect(cronSecret()).not.toBe(derived);
     vi.stubEnv("CRON_SECRET", "external");
     expect(cronSecret()).toBe("external");
+  });
+  it("opens forms and sales in production only when e-mail works", () => {
+    for (const [k, v] of Object.entries({ APP_ENV: "production", STRIPE_SECRET_KEY: "sk_live_x", STRIPE_API_HOST: "", RESEND_API_KEY: "", EMAIL_FROM: "" })) vi.stubEnv(k, v);
+    expect([emailReady(), paymentsEnabled()]).toEqual([false, false]);
+    vi.stubEnv("RESEND_API_KEY", "re_x");
+    expect([emailReady(), paymentsEnabled(), emailConfig()?.from]).toEqual([true, true, "Cavalcanti Consulting <contato@cavalcanticonsulting.com>"]);
   });
   it("sanitizes article HTML", () => expect(renderMarkdown("<script>alert(1)</script><img src=x onerror=alert(1)>\n\n[x](javascript:alert(1))", (h) => h).html).not.toMatch(/script|onerror|javascript:/));
   it("keeps only known attribution keys", () => expect(parseAttribution('{"utm_source":"linkedin","x":"y","gclid":5}')).toEqual({ utm_source: "linkedin" }));

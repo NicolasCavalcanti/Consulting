@@ -4,7 +4,7 @@ Toda integração fica desligada até receber as credenciais. O site nunca simul
 
 | Integração | Variáveis | Sem ela |
 | --- | --- | --- |
-| Resend (e-mail) | `RESEND_API_KEY`, `EMAIL_FROM` | Ninguém recebe link de acesso, nem o administrador. A venda também fica desligada |
+| Resend (e-mail) | `RESEND_API_KEY` | Ninguém recebe link de acesso, nem o administrador. Os formulários mostram o e-mail de contato no lugar dos campos, e a venda fica desligada |
 | Stripe (pagamento) | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Botão de compra indisponível |
 | Google Tag Manager | `NEXT_PUBLIC_GTM_ID` | Só a medição própria funciona, sem aviso de cookies |
 | Search Console | `GOOGLE_SITE_VERIFICATION` | Prefira a verificação por DNS |
@@ -13,7 +13,7 @@ Toda integração fica desligada até receber as credenciais. O site nunca simul
 
 1. Crie a conta e adicione o domínio `cavalcanticonsulting.com`.
 2. Publique os registros SPF, DKIM e DMARC que o Resend mostrar. Eles convivem com a caixa de e-mail atual: não remova os registros MX existentes.
-3. Crie uma chave com permissão de envio e preencha as variáveis.
+3. Crie uma chave com permissão de envio, preencha a variável e publique de novo. O remetente é `Cavalcanti Consulting <contato@cavalcanticonsulting.com>`; para mudar, use `EMAIL_FROM`.
 4. Peça um link em `/entrar` e confirme o recebimento fora da caixa de spam.
 
 ## Stripe
