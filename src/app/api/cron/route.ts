@@ -2,9 +2,8 @@ import { and, eq, isNull, lt } from "drizzle-orm";
 import { db, analyticsEvents, assessmentSessions } from "@/db";
 import { purgeAuth } from "@/lib/auth";
 import { sendReminders } from "@/lib/booking";
-import { safeEqual } from "@/lib/crypto";
+import { cronSecret, safeEqual } from "@/lib/crypto";
 import { retryEmails } from "@/lib/email";
-import { cronSecret } from "@/lib/env";
 import { log, raiseException } from "@/lib/ops";
 import { flagPendingInputs, runJobs } from "@/lib/orders";
 import { purgeRateLimits } from "@/lib/ratelimit";
@@ -14,8 +13,7 @@ const MONTHS_24 = 730 * 86_400_000;
 
 /** Retries, reminders and retention. Every step is idempotent, and one failure never stops the others. */
 export async function GET(req: Request) {
-  const secret = cronSecret();
-  if (!secret || !safeEqual(req.headers.get("authorization") ?? "", `Bearer ${secret}`)) return new Response("Unauthorized", { status: 401 });
+  if (!safeEqual(req.headers.get("authorization") ?? "", `Bearer ${cronSecret()}`)) return new Response("Unauthorized", { status: 401 });
   const old = new Date(Date.now() - MONTHS_24);
   const steps: Record<string, () => Promise<unknown>> = {
     jobs: () => runJobs(10), emails: retryEmails, reminders: sendReminders, pendingInputs: flagPendingInputs, auth: purgeAuth, rateLimits: purgeRateLimits,

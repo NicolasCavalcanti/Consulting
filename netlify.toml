@@ -2,9 +2,9 @@
 [build]
   command = "npm run deploy-build"
   publish = ".next"
-  # Only production is built: a preview would migrate and seed the production database.
-  # Exit code 0 means "skip this build".
-  ignore = "test \"$CONTEXT\" != production"
+  # Previews are skipped: they would migrate and seed the production database.
+  # Exit code 0 means "skip this build". Without a context the build continues, and scripts/preflight.ts decides.
+  ignore = "test \"$CONTEXT\" = deploy-preview || test \"$CONTEXT\" = branch-deploy"
 
 [build.environment]
   NODE_VERSION = "22"

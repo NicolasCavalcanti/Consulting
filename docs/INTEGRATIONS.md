@@ -6,7 +6,6 @@ Toda integração fica desligada até receber as credenciais. O site nunca simul
 | --- | --- | --- |
 | Resend (e-mail) | `RESEND_API_KEY`, `EMAIL_FROM` | Ninguém recebe link de acesso, nem o administrador. A venda também fica desligada |
 | Stripe (pagamento) | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Botão de compra indisponível |
-| Rotina agendada | `CRON_SECRET` | Novas tentativas, lembretes e limpeza não rodam |
 | Google Tag Manager | `NEXT_PUBLIC_GTM_ID` | Só a medição própria funciona, sem aviso de cookies |
 | Search Console | `GOOGLE_SITE_VERIFICATION` | Prefira a verificação por DNS |
 

@@ -35,5 +35,4 @@ export const stripeConfig = () => {
 
 /** A sale needs e-mail too: without it the buyer could not reach what they paid for. */
 export const paymentsEnabled = () => Boolean(stripeConfig() && (emailConfig() || APP_ENV() !== "production"));
-export const cronSecret = () => get("CRON_SECRET");
 export const gtmId = () => process.env.NEXT_PUBLIC_GTM_ID?.trim() || undefined;
