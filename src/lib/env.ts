@@ -17,9 +17,10 @@ export function appSecret() {
 
 export const emailConfig = () => {
   const apiKey = get("RESEND_API_KEY");
-  const from = get("EMAIL_FROM");
-  return apiKey && from ? { apiKey, from } : undefined;
+  return apiKey ? { apiKey, from: get("EMAIL_FROM") ?? "Cavalcanti Consulting <contato@cavalcanticonsulting.com>" } : undefined;
 };
+/** Without e-mail, production would take messages nobody hears about and sales nobody could reach. */
+export const emailReady = () => Boolean(emailConfig()) || APP_ENV() !== "production";
 export const adminEmail = () => (get("ADMIN_EMAIL") ?? "contato@cavalcanticonsulting.com").toLowerCase();
 
 export const stripeConfig = () => {
@@ -33,6 +34,5 @@ export const stripeConfig = () => {
   return { secretKey, webhookSecret, apiHost };
 };
 
-/** A sale needs e-mail too: without it the buyer could not reach what they paid for. */
-export const paymentsEnabled = () => Boolean(stripeConfig() && (emailConfig() || APP_ENV() !== "production"));
+export const paymentsEnabled = () => Boolean(stripeConfig()) && emailReady();
 export const gtmId = () => process.env.NEXT_PUBLIC_GTM_ID?.trim() || undefined;

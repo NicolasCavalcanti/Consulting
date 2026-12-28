@@ -9,7 +9,7 @@ import { getSession } from "@/lib/auth";
 import { scoreAssessment, validateAnswers } from "@/lib/assessment/engine";
 import { upsertContact } from "@/lib/crm";
 import { sendMail, recordConsent } from "@/lib/email";
-import { SITE_URL } from "@/lib/env";
+import { emailReady, SITE_URL } from "@/lib/env";
 import { parseAttribution, track } from "@/lib/ops";
 import { enqueueReport, runJobs } from "@/lib/orders";
 import { findDraft } from "@/lib/workspace";
@@ -100,6 +100,7 @@ export type EmailState = { ok?: boolean; error?: "invalid" | "rate" | "generic" 
 export async function emailResult(_: EmailState, form: FormData): Promise<EmailState> {
   const p = z.object({ id: z.uuid(), email: z.email().max(200), locale: Locales }).safeParse(Object.fromEntries(form));
   if (!p.success) return { error: "invalid" };
+  if (!emailReady()) return { error: "generic" };
   if (!(await allow("email-result", 5, 3600))) return { error: "rate" };
   const [s] = await db.select().from(assessmentSessions).where(and(eq(assessmentSessions.id, p.data.id), eq(assessmentSessions.status, "completed")));
   if (!s?.result) return { error: "generic" };
@@ -111,12 +112,12 @@ export async function emailResult(_: EmailState, form: FormData): Promise<EmailS
   if (form.get("marketing") === "on") await recordConsent(email, true, "assessment_result");
   if (isNew) await track("lead_created", { locale, attribution: s.attribution, props: { source: "assessment" } });
   const label = CLASS_LABEL[locale][s.result.classification];
-  const status = await sendMail({
+  await sendMail({
     key: `result:${s.id}:${email.toLowerCase()}`, to: email, template: "assessment_result", locale,
     subject: pt ? `Resultado do diagnóstico: ${s.result.score} de 100` : `Assessment result: ${s.result.score} out of 100`, title: pt ? "Resultado do seu diagnóstico" : "Your assessment result",
     paragraphs: [pt ? `Seu projeto obteve ${s.result.score} de 100 pontos, na faixa "${label.toLowerCase()}".` : `Your project scored ${s.result.score} out of 100, in the "${label.toLowerCase()}" band.`, pt ? "No link abaixo estão a pontuação por dimensão, as recomendações e a metodologia." : "The link below has the score by dimension, the recommendations and the methodology."],
     button: { label: pt ? "Ver resultado completo" : "See the full result", url: SITE_URL() + toPublic(locale, `/lab/result?id=${s.id}`) },
     note: pt ? "Você recebeu esta mensagem porque pediu uma cópia. Ela não inscreve você em nenhuma lista." : "You received this message because you asked for a copy. It does not subscribe you to any list.",
   });
-  return status === "disabled" && process.env.NODE_ENV === "production" && process.env.APP_ENV !== "test" ? { error: "generic" } : { ok: true };
+  return { ok: true };
 }

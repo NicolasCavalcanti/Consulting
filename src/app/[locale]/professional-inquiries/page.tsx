@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { Locale } from "@/content/types";
 import { t } from "@/content/ui";
+import { FormGate } from "@/components/form-gate";
 import { InquiryForm } from "@/components/forms";
 import { PageHead } from "@/components/ui";
 import { toPublic } from "@/lib/routes";
@@ -19,7 +20,7 @@ export default async function Page({ params }: P) {
   return (
     <>
       <PageHead locale={locale} crumbs={[{ name: d.recruit.title, path: "/professional-inquiries" }]} title={d.recruit.title} lead={d.recruit.lead}><p className="mt-5"><Link className="link" href={toPublic(locale, "/experience")}>{d.about.experience}</Link></p></PageHead>
-      <div className="border-t border-line bg-white"><div className="wrap py-14"><div className="max-w-3xl"><InquiryForm locale={locale} f={d.form} r={d.recruit} privacyHref={toPublic(locale, "/privacy")} /></div></div></div>
+      <div className="border-t border-line bg-white"><div className="wrap py-14"><div className="max-w-3xl"><FormGate f={d.form}><InquiryForm locale={locale} f={d.form} r={d.recruit} privacyHref={toPublic(locale, "/privacy")} /></FormGate></div></div></div>
     </>
   );
 }

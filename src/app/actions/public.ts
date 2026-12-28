@@ -7,7 +7,7 @@ import type { Locale } from "@/content/types";
 import { endSession, getSession, sendLoginLink } from "@/lib/auth";
 import { submitBriefing } from "@/lib/crm";
 import { recordConsent, sendMail, unsubscribeValid } from "@/lib/email";
-import { adminEmail, emailConfig, APP_ENV, SITE_URL } from "@/lib/env";
+import { adminEmail, emailReady, SITE_URL } from "@/lib/env";
 import { LEAD_OPTIONS } from "@/lib/leads";
 import { parseAttribution, raiseException, track } from "@/lib/ops";
 import { createCheckout } from "@/lib/orders";
@@ -38,6 +38,7 @@ const isBot = (form: FormData) => Boolean(form.get("website"));
 
 export async function sendBriefing(_: FormState, form: FormData): Promise<FormState> {
   if (isBot(form)) return { ok: true };
+  if (!emailReady()) return { error: "generic" };
   const p = parse(z.object({
     locale, name: text(120), company: text(160), email, role: oneOf("role"), segment: optOf("segment"), size: optOf("size"), problem: oneOf("problem"),
     description: text(3000, 20), goal: text(1000, 5), urgency: oneOf("urgency"), investment: optOf("investment"), service: opt(60), assessment: z.uuid().optional().catch(undefined), marketing: opt(5), attribution: opt(3000),
@@ -54,6 +55,7 @@ export async function sendBriefing(_: FormState, form: FormData): Promise<FormSt
 
 export async function sendInquiry(_: FormState, form: FormData): Promise<FormState> {
   if (isBot(form)) return { ok: true };
+  if (!emailReady()) return { error: "generic" };
   const url = z.string().trim().refine((v) => !v || /^https?:\/\/[^\s]+\.[^\s]+$/i.test(v), "url_invalid").transform((v) => v || undefined);
   const p = parse(z.object({ locale, name: text(120), company: text(160), email, roleTitle: text(160), description: text(4000, 20), workMode: z.enum(["remote", "hybrid", "onsite"], { error: "required" }), location: opt(160), timezone: opt(80), contractType: opt(40), compensation: opt(120), link: url }), form);
   if ("state" in p) return p.state;
@@ -69,6 +71,7 @@ export async function sendInquiry(_: FormState, form: FormData): Promise<FormSta
 
 export async function sendTicket(_: FormState, form: FormData): Promise<FormState> {
   if (isBot(form)) return { ok: true };
+  if (!emailReady()) return { error: "generic" };
   const p = parse(z.object({ locale, kind: z.enum(tickets.kind.enumValues, { error: "required" }), email, orderNumber: opt(40), message: text(3000, 10) }), form);
   if ("state" in p) return p.state;
   if (!(await allow("ticket", 6, 3600))) return { error: "too_many" };
@@ -88,7 +91,7 @@ export async function requestLogin(_: FormState, form: FormData): Promise<FormSt
   if (isBot(form)) return { ok: true };
   const p = parse(z.object({ locale, email, next: opt(300) }), form);
   if ("state" in p) return p.state;
-  if (!emailConfig() && APP_ENV() === "production") return { error: "disabled" };
+  if (!emailReady()) return { error: "disabled" };
   const byIp = await allow("login", 10, 900);
   const byMail = await allow("login-mail", 5, 900, p.data.email.toLowerCase());
   if (!byIp || !byMail) return { error: "too_many" };
