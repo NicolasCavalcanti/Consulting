@@ -24,15 +24,17 @@ A Netlify declara que o plano gratuito [aceita projetos comerciais](https://www.
 `NEXT_PUBLIC_SITE_URL` e `REDIRECT_HOSTS` já estão no `netlify.toml`. A rotina agendada usa uma chave derivada de `APP_SECRET`. `ADMIN_EMAIL` é `contato@cavalcanticonsulting.com` se não for informado. As demais estão em [Integrações](INTEGRATIONS.md).
 
 4. Publique. O build confere as variáveis, migra o banco, carrega o conteúdo inicial e compila.
-5. Use **Make public** no projeto. Um projeto privado não recebe o webhook da Stripe.
-6. Desligue os Deploy Previews em **Project configuration > Build & deploy**. O repositório é público e ninguém de fora deve conseguir acionar um build.
-7. Em **Domain management**, adicione `www.cavalcanticonsulting.com` como principal. A Netlify inclui o domínio sem www. Adicione os dois endereços `.com.br` como aliases. O site redireciona todos com 301.
-8. No DNS, crie [os registros](https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/) e preserve MX e TXT:
+5. No DNS do domínio, crie [os registros](https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/) abaixo e preserve MX e TXT:
 
 | Tipo | Nome | Valor |
 | --- | --- | --- |
 | A | `@` | `75.2.60.5` |
 | CNAME | `www` | `NOME-DO-PROJETO.netlify.app` |
+
+6. Em **Domain management**, adicione `www.cavalcanticonsulting.com`. Confira se ele aparece em **Primary domain**. Se o principal for o endereço sem www, abra o menu do www e escolha **Set as primary domain**. A Netlify só permite essa troca depois de emitir o certificado, alguns minutos após o DNS ficar certo.
+7. Só então deixe o projeto público, em **Visitor access**. Com o endereço sem www como principal, a Netlify e o site redirecionam um para o outro sem parar.
+8. Adicione os dois endereços `.com.br` como endereços extras, com os mesmos registros no DNS deles. O site leva os quatro domínios e o endereço `netlify.app` para o www com 301. Se o nome do projeto mudar, atualize `REDIRECT_HOSTS` no `netlify.toml`.
+9. Desligue os Deploy Previews em **Project configuration > Build & deploy**. O repositório é público e ninguém de fora deve conseguir acionar um build.
 
 ## Limites do plano gratuito
 
@@ -42,7 +44,7 @@ A Netlify declara que o plano gratuito [aceita projetos comerciais](https://www.
 | Neon | [100 CU-horas](https://neon.com/faqs/free-plan-limits-and-quotas), cerca de 400 horas de banco ativo, e 1 GB | Formulários, login e loja param até o mês seguinte |
 
 - O selo "Powered by Netlify" aparece no site e [não pode ser retirado](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/) em contas gratuitas novas.
-- As funções rodam nos Estados Unidos. Páginas em cache são servidas pela CDN.
+- As funções rodam nos Estados Unidos. Páginas em cache são servidas pela CDN. Depois de cada publicação, `netlify/functions/warm-cache.mts` abre as páginas do sitemap para o cache não começar vazio.
 - A rotina de manutenção roda a cada 30 minutos. Com 10 minutos, o banco quase não descansaria e o limite poderia acabar antes do fim do mês.
 - O histórico do banco é de 6 horas. Faça a [cópia externa](BACKUP.md).
 - Cada `push` na `main` gasta 15 créditos. Agrupe alterações.

@@ -6,7 +6,8 @@ const globalForDb = globalThis as unknown as { __pool?: Pool };
 
 function pool() {
   if (!globalForDb.__pool) {
-    const connectionString = process.env.DATABASE_URL;
+    // Neon's address says "require". The driver already treats it as "verify-full" and logs a warning on every start.
+    const connectionString = process.env.DATABASE_URL?.replace(/\bsslmode=require\b/, "sslmode=verify-full");
     if (!connectionString) throw new Error("DATABASE_URL is not set. See .env.example.");
     globalForDb.__pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 10_000 });
   }

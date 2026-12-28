@@ -1,3 +1,5 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 # Production hosting. Guide: docs/DEPLOYMENT.md
 [build]
   command = "npm run deploy-build"
@@ -9,7 +11,7 @@
 [build.environment]
   NODE_VERSION = "22"
   NEXT_PUBLIC_SITE_URL = "https://www.cavalcanticonsulting.com"
-  REDIRECT_HOSTS = "cavalcanticonsulting.com,cavalcanticonsulting.com.br,www.cavalcanticonsulting.com.br"
+  REDIRECT_HOSTS = "cavalcanticonsulting.com,cavalcanticonsulting.com.br,www.cavalcanticonsulting.com.br,consulting-gme0.netlify.app"
 
 [functions]
   directory = "netlify/functions"
