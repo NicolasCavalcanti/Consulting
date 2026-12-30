@@ -4,8 +4,16 @@ import { ptToInternal, toPublic, SEGMENTS_PT } from "@/lib/routes";
 const canonicalHost = process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL).host : undefined;
 const aliasHosts = new Set((process.env.REDIRECT_HOSTS ?? "").split(",").map((h) => h.trim()).filter(Boolean));
 
+/**
+ * No page address has a dot. Scanners ask for files such as /.env and /wp-login.php all day,
+ * and an answer given here does not start the server, which is what uses the hosting quota.
+ */
+const isScan = (path: string) => path.includes(".") || /\/wp-(admin|content|includes|json|login)/.test(path);
+const NO_FILE = '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Página não encontrada</title><p>Página não encontrada. <a href="/">Ir para o início</a></p></html>';
+
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  if (isScan(pathname)) return new NextResponse(NO_FILE, { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } });
   const host = req.headers.get("host") ?? req.nextUrl.host;
 
   // .com.br and apex consolidate all authority into the canonical host.
@@ -29,6 +37,7 @@ export function proxy(req: NextRequest) {
   return NextResponse.rewrite(url);
 }
 
+/** Every real file must be excluded here, or it is answered as missing. tests/unit/proxy.test.ts checks the public folder. */
 export const config = {
-  matcher: ["/((?!api/|_next/|brand/|og/|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|.*\\.(?:png|jpg|svg|ico|txt|xml|webp)$).*)"],
+  matcher: ["/((?!api/|_next/|\\.netlify/|brand/|og/|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|manifest\\.webmanifest$).*)"],
 };

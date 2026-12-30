@@ -52,6 +52,17 @@ test("flows 1 and 2: assessment, result, lead in the CRM and booking", async ({ 
   await expect(admin.getByText("De Descoberta para Proposta.").or(admin.getByText("De Qualificado para Proposta."))).toBeVisible();
 });
 
+test("a solution's link opens the contact form with the need and the service chosen", async ({ page }) => {
+  await page.goto("/solucoes/implantacao-de-pmo");
+  await page.locator('main a[href^="/contato?s="]').first().click();
+  await expect(page.getByLabel("Qual é a necessidade principal?")).toHaveValue("pmo");
+  await expect(page.locator("select[name=service]")).toHaveValue("pmo-blueprint");
+  await page.reload();
+  await expect(page.locator("select[name=service]")).toHaveValue("pmo-blueprint");
+  await page.goto("/contato?s=nao-existe");
+  await expect(page.locator("select[name=service]")).toHaveValue("");
+});
+
 test("flow 3 and 5: product, payment, download and library", async ({ page, request }) => {
   const mail = email();
   await buy(page, "value-governance-kit", mail);

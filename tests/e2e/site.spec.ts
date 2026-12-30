@@ -13,6 +13,8 @@ test("every page in the sitemap is indexable, unique and linked to its translati
     const res = await request.get(url, { maxRedirects: 0 });
     expect(res.status(), url).toBe(200);
     expect(res.headers()["x-robots-tag"], url).toBeUndefined();
+    // Stored pages come from the CDN. One built at each visit is slower and uses the hosting quota.
+    expect(res.headers()["x-nextjs-prerender"], `not stored: ${url}`).toBe("1");
     const html = await res.text();
     const title = html.match(/<title>([^<]+)/)?.[1] ?? "";
     const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
@@ -38,6 +40,7 @@ test("redirects, language switch and missing pages", async ({ page, request }) =
   expect(await to("/solutions")).toBe("/solucoes");
   expect((await request.get("/nao-existe")).status()).toBe(404);
   expect((await request.get("/en/solutions/nope")).status()).toBe(404);
+  for (const p of ["/.env", "/wp-login.php", "/ads.txt"]) expect((await request.get(p)).status(), p).toBe(404);
   await page.goto("/solucoes/recuperacao-de-projetos-criticos");
   await page.getByRole("link", { name: "English" }).first().click();
   await expect(page).toHaveURL(/\/en\/solutions\/[a-z-]+$/);

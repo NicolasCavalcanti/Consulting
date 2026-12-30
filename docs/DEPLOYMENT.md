@@ -40,14 +40,16 @@ A Netlify declara que o plano gratuito [aceita projetos comerciais](https://www.
 
 | Serviço | Limite por mês | Ao atingir |
 | --- | --- | --- |
-| Netlify | [300 créditos](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/how-credits-work/). Cada publicação usa 15, cada GB trafegado usa 20 | O site inteiro sai do ar até o mês seguinte |
+| Netlify | [300 créditos](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/how-credits-work/). Cada publicação usa 15, cada GB trafegado usa 20. Todos os projetos da conta dividem os créditos | Todos os projetos da conta saem do ar até o ciclo seguinte, e não dá para publicar |
 | Neon | [100 CU-horas](https://neon.com/faqs/free-plan-limits-and-quotas), cerca de 400 horas de banco ativo, e 1 GB | Formulários, login e loja param até o mês seguinte |
 
 - O selo "Powered by Netlify" aparece no site e [não pode ser retirado](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/) em contas gratuitas novas.
 - As funções rodam nos Estados Unidos. Páginas em cache são servidas pela CDN. Depois de cada publicação, `netlify/functions/warm-cache.mts` abre as páginas do sitemap para o cache não começar vazio.
-- A rotina de manutenção roda a cada 30 minutos. Com 10 minutos, o banco quase não descansaria e o limite poderia acabar antes do fim do mês.
+- A rotina de manutenção roda a cada 3 horas, porque cada execução acorda o servidor e o banco. O que não pode esperar tenta de novo na hora: e-mails logo após a falha, relatórios quando o comprador abre a biblioteca.
 - O histórico do banco é de 6 horas. Faça a [cópia externa](BACKUP.md).
 - Cada `push` na `main` gasta 15 créditos. Agrupe alterações.
+- Com o tráfego de dezembro de 2026, o site deve usar de 60 a 75 créditos por mês, além das publicações. É uma estimativa feita com as medições de um dia.
+- O ciclo começa no dia do mês em que a conta foi criada. Se os créditos estiverem acabando, pare de publicar até ele virar.
 
 Confira o consumo toda semana nos dois painéis, principalmente antes de iniciar anúncios.
 
@@ -59,7 +61,7 @@ Confira o consumo toda semana nos dois painéis, principalmente antes de iniciar
 
 ## Outra hospedagem
 
-Qualquer servidor com Node 22 funciona: `npm ci`, `npm run deploy-build` e `npm start` atrás de HTTPS, com `NEXT_PUBLIC_SITE_URL` e `REDIRECT_HOSTS` definidos no build. O proxy na frente precisa definir `x-real-ip`. Defina `CRON_SECRET` e agende uma chamada a cada 10 a 30 minutos:
+Qualquer servidor com Node 22 funciona: `npm ci`, `npm run deploy-build` e `npm start` atrás de HTTPS, com `NEXT_PUBLIC_SITE_URL` e `REDIRECT_HOSTS` definidos no build. O proxy na frente precisa definir `x-real-ip`. Defina `CRON_SECRET` e agende uma chamada a cada 3 horas:
 
 ```bash
 curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://www.cavalcanticonsulting.com/api/cron

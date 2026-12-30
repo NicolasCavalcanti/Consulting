@@ -63,6 +63,15 @@ export async function sendMail(m: Mail) {
   return deliver(row);
 }
 
+/** A second try one second later covers short provider failures. The scheduled routine covers the long ones. */
+async function callProvider(init: RequestInit) {
+  const call = () => fetch("https://api.resend.com/emails", { ...init, signal: AbortSignal.timeout(10_000) });
+  const first = await call().catch(() => null);
+  if (first && first.status !== 429 && first.status < 500) return first;
+  await new Promise((r) => setTimeout(r, 1_000));
+  return call();
+}
+
 async function deliver(row: typeof emailEvents.$inferSelect) {
   const cfg = emailConfig();
   if (!cfg) return row.status;
@@ -72,11 +81,10 @@ async function deliver(row: typeof emailEvents.$inferSelect) {
       await db.update(emailEvents).set({ status: "suppressed" }).where(eq(emailEvents.id, row.id));
       return "suppressed";
     }
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await callProvider({
       method: "POST",
       headers: { Authorization: `Bearer ${cfg.apiKey}`, "Content-Type": "application/json", "Idempotency-Key": row.id },
       body: JSON.stringify({ from: cfg.from, to: [row.to], subject: row.subject, html: row.html, reply_to: "contato@cavalcanticonsulting.com", attachments: row.attachments ?? undefined }),
-      signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
     const { id } = (await res.json()) as { id?: string };

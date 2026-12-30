@@ -5,7 +5,7 @@ import { getArticles, getProducts, getPublicAssessments, getServices } from "@/l
 import { abs, HREFLANG } from "@/lib/seo";
 import { getSetting } from "@/lib/settings";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [services, products, labs, pt, en, founder] = await Promise.all([getServices(), getProducts(), getPublicAssessments(), getArticles("pt"), getArticles("en"), getSetting("founder")]);
   const out: MetadataRoute.Sitemap = [];

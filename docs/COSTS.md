@@ -14,6 +14,19 @@ Preços consultados entre 23 e 28/12/2026 nas páginas oficiais. Valores em dól
 
 **Custo fixo inicial: zero.** Os [limites](DEPLOYMENT.md#limites-do-plano-gratuito) podem interromper o serviço. Se o banco for o gargalo, o Launch cobra só o uso. Se for a hospedagem, o Personal da Netlify custa US$ 9 por mês.
 
+## Outras hospedagens
+
+Opções sem mensalidade avaliadas em 30/12/2026. O site precisa de servidor para login, painel, loja, formulários e PDF.
+
+| Opção | Resultado |
+| --- | --- |
+| [AWS Amplify Basic](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html) | Serve. Não cobra excedente e pausa ao atingir o limite. O site de exemplo que conferimos não tem selo. Foi lançado em 30/11/2026. Os testes de navegador passaram no emulador local, com dois ajustes no código |
+| [Google Cloud Run](https://docs.cloud.google.com/free/docs/free-cloud-features) | Serve, mas exige cartão e cobra o que passar do limite |
+| [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) | Não serve. Só publica arquivos fixos e não aceita sites de negócio |
+| [Cloudflare Workers](https://developers.cloudflare.com/workers/platform/limits/) | Não serve. O limite de 10 ms de CPU é pouco para gerar PDF |
+| [Render](https://render.com/docs/free) | Não serve. Hiberna após 15 minutos sem visitas |
+| [Vercel Hobby](https://vercel.com/docs/limits/fair-use-guidelines) | Não serve. Proíbe uso comercial |
+
 ## Taxa por venda
 
 | Produto | Preço | Taxa no cartão | Taxa no Pix |

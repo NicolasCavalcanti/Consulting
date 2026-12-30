@@ -12,7 +12,8 @@ import { getSetting } from "@/lib/settings";
 import { lato } from "../fonts";
 import "../globals.css";
 
-export const revalidate = 3600;
+/** Saving in the panel refreshes the pages at once. This daily renewal is only a safety net, and each one uses hosting quota. */
+export const revalidate = 86400;
 export const viewport: Viewport = { themeColor: "#FBF7F2" };
 export const generateStaticParams = () => LOCALES.map((locale) => ({ locale }));
 export const metadata = {
