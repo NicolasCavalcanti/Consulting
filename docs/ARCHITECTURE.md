@@ -10,7 +10,7 @@ flowchart LR
   N -- cria sessão de pagamento --> S[Stripe Checkout]
   S -- webhook assinado --> N
   N --> R[Resend]
-  C[Rotina a cada 30 min] --> N
+  C[Rotina a cada 3 horas] --> N
 ```
 
 ## Caminho de uma compra
@@ -84,11 +84,12 @@ Fonte Lato hospedada no próprio site, com Arial como reserva. Largura máxima d
 | 04 | Administrador é apenas `ADMIN_EMAIL`, com TOTP opcional | Reduz a superfície de ataque sem travar o primeiro acesso | Um único administrador nesta versão. Sem TOTP, a caixa de e-mail protege o painel |
 | 05 | Arquivos privados no PostgreSQL | Um backup cobre tudo e o acesso é validado no servidor | Limite de 4 MB por arquivo. Migrar para object storage se o volume passar de alguns GB |
 | 06 | Stripe Checkout hospedado | O site nunca recebe dados de cartão | Pix e cartão são ligados na Stripe |
-| 07 | Fila no PostgreSQL com `for update skip locked` | Volume baixo e nenhum serviço extra | Processa logo após a requisição e a rotina de 30 minutos recupera falhas |
+| 07 | Fila no PostgreSQL com `for update skip locked` | Volume baixo e nenhum serviço extra | Processa logo após a requisição. Se falhar, tenta de novo quando o comprador abre a biblioteca, e a rotina de 3 horas recupera o resto |
 | 08 | CSP com `'unsafe-inline'` em scripts | Páginas públicas são estáticas em cache, e um nonce por requisição as tornaria dinâmicas e mais lentas | HTML de artigos é sanitizado, e a CSP limita as origens. Rever se houver conteúdo escrito por terceiros |
 | 09 | Sem IA generativa na versão 1 | Relatório pago precisa ser reproduzível (RN-006) e sem envio de dados a terceiros | O texto vem de regras versionadas. A RF-023 fica para versão posterior |
 | 10 | Agenda própria com convite ICS | Atende limites, fuso e restrição a leads qualificados sem mensalidade | Não lê o calendário pessoal. Bloqueios são cadastrados no painel |
 | 11 | Medição própria sem cookies, Tag Manager opcional com consentimento | Funil completo sem depender de terceiros | O funil é por eventos, sem perfil individual |
 | 12 | Conteúdo inicial no código, edição no painel | Site nasce completo e o fundador edita sem programar | A carga inicial não sobrescreve o que foi editado no painel |
 | 13 | Sem dados estruturados de FAQ e sem `llms.txt` | Retorno incerto para este tipo de site | Rever se as plataformas de busca mudarem |
-| 14 | Netlify e Neon nos planos gratuitos | O fundador não quer mensalidade, e a Vercel gratuita proíbe uso comercial. Cloudflare Workers gratuito limita a 10 ms de CPU, pouco para gerar PDF. Render gratuito hiberna após 15 minutos | Limites mensais que podem tirar o site do ar, funções nos EUA e selo da Netlify |
+| 14 | Netlify e Neon nos planos gratuitos | O fundador não quer mensalidade, e a Vercel gratuita proíbe uso comercial. Cloudflare Workers gratuito limita a 10 ms de CPU, pouco para gerar PDF. Render gratuito hiberna após 15 minutos | Limites mensais que podem tirar o site do ar, funções nos EUA e selo da Netlify. As outras opções estão em [Custos](COSTS.md#outras-hospedagens) |
+| 15 | Páginas públicas guardadas por um dia na CDN, varreduras respondidas no proxy e compressão feita só pela CDN | Cada página montada no servidor gasta a cota mensal da hospedagem | Salvar no painel renova as páginas na hora. Um arquivo novo em `public/` precisa entrar na lista de `src/proxy.ts`, e um teste avisa se faltar |

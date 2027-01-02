@@ -21,6 +21,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Netlify's CDN compresses every answer. Compressing here too would make it keep one copy of each page per browser type.
+  compress: !process.env.NETLIFY,
   // Inlined at build time, so the proxy and the functions see them on any host.
   env: { REDIRECT_HOSTS: process.env.REDIRECT_HOSTS ?? "", DEPLOY_CONTEXT: process.env.CONTEXT ?? process.env.VERCEL_ENV ?? "", ON_NETLIFY: process.env.NETLIFY ? "1" : "" },
   turbopack: {

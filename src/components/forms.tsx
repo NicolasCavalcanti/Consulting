@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useSearchParams, type ReadonlyURLSearchParams } from "next/navigation";
+import { Suspense, useActionState, useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/content/types";
 import type { Dict } from "@/content/ui";
 import { emailResult } from "@/app/actions/assessment";
@@ -25,8 +26,8 @@ function Field({ name, label, state, f, optional, help, children }: { name: stri
   );
 }
 const Select = ({ p, options, choose, initial }: { p: { id: string; name: string; defaultValue?: string }; options: Opt[]; choose: string; initial?: string }) => (
-  // React resets uncontrolled selects after an action; the key keeps the visitor's choice.
-  <select key={p.defaultValue} className="input" {...p} defaultValue={p.defaultValue ?? initial ?? ""}><option value="">{choose}</option>{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+  // React resets uncontrolled selects after an action; the key keeps the visitor's choice, and applies a choice that came in the link.
+  <select key={p.defaultValue ?? initial} className="input" {...p} defaultValue={p.defaultValue ?? initial ?? ""}><option value="">{choose}</option>{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
 );
 const Honeypot = () => <div className="absolute -left-[9999px]" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>;
 function Attribution() {
@@ -47,8 +48,18 @@ function Done({ title, children }: { title: string; children: React.ReactNode })
 const Marketing = ({ f }: { f: F }) => <label className="check"><input type="checkbox" name="marketing" /><span>{f.marketing}</span></label>;
 const Privacy = ({ f, href }: { f: F; href: string }) => <p className="text-[0.9375rem] text-slate">{f.privacy} <Link className="underline underline-offset-4" href={href}>{f.privacyLink}</Link>.</p>;
 
-export function BriefingForm({ locale, f, c, options, services, initial, privacyHref, submit }: { locale: Locale; f: F; c: Dict["contact"]; options: Record<"role" | "segment" | "size" | "problem" | "urgency" | "investment", Opt[]>; services: Opt[]; initial: { service?: string; problem?: string; assessment?: string }; privacyHref: string; submit: string }) {
+/** The contact page is one stored file for everyone, so what comes in the link is read in the browser. */
+function LinkParams({ onRead }: { onRead: (q: ReadonlyURLSearchParams) => void }) {
+  const q = useSearchParams();
+  useEffect(() => onRead(q), [q, onRead]);
+  return null;
+}
+
+export function BriefingForm({ locale, f, c, options, services, problems, privacyHref, submit }: { locale: Locale; f: F; c: Dict["contact"]; options: Record<"role" | "segment" | "size" | "problem" | "urgency" | "investment", Opt[]>; services: Opt[]; problems: Record<string, string>; privacyHref: string; submit: string }) {
   const [state, action, pending] = useActionState(sendBriefing, {});
+  const [link, setLink] = useState<{ service?: string; assessment?: string }>({});
+  const read = useCallback((q: ReadonlyURLSearchParams) => setLink({ service: q.get("s") ?? undefined, assessment: q.get("a") ?? undefined }), []);
+  const service = services.find((s) => s.value === link.service)?.value;
   if (state.ok) return (
     <Done title={c.ok}><p>{c.okText}</p>
       {state.data?.booking && <div><p className="font-bold">{c.okBook}</p><Link className="btn mt-3" href={state.data.booking}>{c.okBookBtn}</Link></div>}
@@ -58,15 +69,16 @@ export function BriefingForm({ locale, f, c, options, services, initial, privacy
   const s = { state, f };
   return (
     <form action={action} noValidate className="grid gap-6">
-      <Problem {...s} /><Honeypot /><Attribution /><input type="hidden" name="locale" value={locale} />{initial.assessment && <input type="hidden" name="assessment" value={initial.assessment} />}
-      <Field name="problem" label={f.problem} {...s}>{(p) => <Select p={p} options={options.problem} choose={f.choose} initial={initial.problem} />}</Field>
+      <Suspense><LinkParams onRead={read} /></Suspense>
+      <Problem {...s} /><Honeypot /><Attribution /><input type="hidden" name="locale" value={locale} />{link.assessment && <input type="hidden" name="assessment" value={link.assessment} />}
+      <Field name="problem" label={f.problem} {...s}>{(p) => <Select p={p} options={options.problem} choose={f.choose} initial={Object.keys(problems).find((k) => problems[k] === service)} />}</Field>
       <Field name="description" label={f.description} help={f.descriptionHelp} {...s}>{(p) => <textarea className="input" maxLength={3000} {...p} />}</Field>
       <Field name="goal" label={f.goal} {...s}>{(p) => <input className="input" maxLength={1000} {...p} />}</Field>
       <div className="grid gap-6 sm:grid-cols-2">
         <Field name="urgency" label={f.urgency} {...s}>{(p) => <Select p={p} options={options.urgency} choose={f.choose} />}</Field>
         <Field name="investment" label={f.investment} optional {...s}>{(p) => <Select p={p} options={options.investment} choose={f.choose} />}</Field>
       </div>
-      <Field name="service" label={f.service} optional {...s}>{(p) => <Select p={p} options={services} choose={f.serviceAny} initial={initial.service} />}</Field>
+      <Field name="service" label={f.service} optional {...s}>{(p) => <Select p={p} options={services} choose={f.serviceAny} initial={service} />}</Field>
       <div className="grid gap-6 border-t border-line pt-6 sm:grid-cols-2">
         <Field name="name" label={f.name} {...s}>{(p) => <input className="input" autoComplete="name" {...p} />}</Field>
         <Field name="email" label={f.workEmail} {...s}>{(p) => <input className="input" type="email" autoComplete="email" {...p} />}</Field>

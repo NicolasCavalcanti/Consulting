@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
     <>
       <Title>Cockpit</Title>
       <nav aria-label="Mês" className="-mt-3 mb-6 flex items-center gap-5"><Link className="link" href={`/admin?m=${shiftMonth(m, -1)}`}>Mês anterior</Link><strong>{label}</strong>{m < monthOf() && <Link className="link" href={`/admin?m=${shiftMonth(m, 1)}`}>Próximo mês</Link>}</nav>
-      {off.length > 0 && <p className="mb-6 border-y border-amber py-3 font-bold text-amber">Integrações desligadas por falta de credenciais: {off.join(" e ")}. O passo a passo está em docs/INTEGRATIONS.md.</p>}
+      {off.length > 0 && <p className="mb-6 border-y border-amber py-3 font-bold text-amber">Integrações desligadas por falta de credenciais: {off.join(" e ")}. <a className="underline underline-offset-4" href="https://github.com/NicolasCavalcanti/Consulting/blob/main/docs/INTEGRATIONS.md">Ver o passo a passo</a></p>}
       {!me.totpEnabledAt && <p className="mb-6 border-y border-line py-3">Sugestão: hoje, quem abrir a sua caixa de e-mail também entra neste painel. <Link className="link" href="/admin/mfa">Ativar a verificação em duas etapas</Link></p>}
       <section className="on-navy bg-navy p-6 text-white md:p-8"><h2 className="text-white">Margem de contribuição por hora do fundador</h2><p className="mt-1 text-[2.5rem] leading-none font-black tabular-nums">{c.north === null ? none : brl(c.north)}</p><p className="mt-3 text-mist">{c.north === null ? <>Registre suas horas em <Link className="underline" href="/admin/ledger">Horas e receitas</Link> para calcular.</> : `${brl(f.margin)} de margem em ${f.hours.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} horas.`}</p></section>
 
