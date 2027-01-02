@@ -43,7 +43,8 @@ A Netlify declara que o plano gratuito [aceita projetos comerciais](https://www.
 | Netlify | [300 créditos](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/how-credits-work/). Cada publicação usa 15, cada GB trafegado usa 20. Todos os projetos da conta dividem os créditos | Todos os projetos da conta saem do ar até o ciclo seguinte, e não dá para publicar |
 | Neon | [100 CU-horas](https://neon.com/faqs/free-plan-limits-and-quotas), cerca de 400 horas de banco ativo, e 1 GB | Formulários, login e loja param até o mês seguinte |
 
-- O selo "Powered by Netlify" aparece no site e [não pode ser retirado](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/) em contas gratuitas novas.
+- O selo "Powered by Netlify" aparece no site e [não pode ser retirado](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/) em contas gratuitas novas. No Personal, desligue em **Project configuration > General > Powered by Netlify badge**, sem publicar de novo.
+- No Personal, o limite da Netlify passa a 1.000 créditos por mês. A [recarga automática](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/) vem desligada. Ligada, ela cobra US$ 5 a cada 500 créditos extras.
 - As funções rodam nos Estados Unidos. Páginas em cache são servidas pela CDN. Depois de cada publicação, `netlify/functions/warm-cache.mts` abre as páginas do sitemap para o cache não começar vazio.
 - A rotina de manutenção roda a cada 3 horas, porque cada execução acorda o servidor e o banco. O que não pode esperar tenta de novo na hora: e-mails logo após a falha, relatórios quando o comprador abre a biblioteca.
 - O histórico do banco é de 6 horas. Faça a [cópia externa](BACKUP.md).
